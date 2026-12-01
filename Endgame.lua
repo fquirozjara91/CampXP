@@ -266,10 +266,23 @@ end
 -- En WoW Forever no siempre vienen como subclase "Mejora de objeto": también se
 -- reconocen por el texto "Usar" ("Increases sharp weapon damage...", "applied to target weapon...").
 local WEAPON_WORDS = { "weapon", "arma" }
+-- Mejoras permanentes (refuerzos de armadura de peletería, etc.): no son temporales, no se vigilan
+local PERMANENT_WORDS = { "permanent", "permanente" }
+function ns.IsPermanentEnhancement(id)
+    local use = ns.ItemUseText and ns.ItemUseText(id)
+    if not use then return false end
+    local low = use:lower()
+    for _, w in ipairs(PERMANENT_WORDS) do
+        if low:find(w, 1, true) then return true end
+    end
+    return false
+end
+
 function ns.IsWeaponItem(id)
     local _, _, _, _, _, classID, subClassID = ItemInstant(id)
-    if classID == CONSUMABLE_CLASS and subClassID == ENHANCEMENT_SUBCLASS then return true end
     local use = ns.ItemUseText and ns.ItemUseText(id)
+    if ns.IsPermanentEnhancement(id) then return false end
+    if classID == CONSUMABLE_CLASS and subClassID == ENHANCEMENT_SUBCLASS then return true end
     if not use then return false end
     local low = use:lower()
     for _, w in ipairs(WEAPON_WORDS) do
@@ -455,6 +468,10 @@ function ns.IsConsumableItem(id)
     -- el hechizo "Usar" y el tooltip pueden no estar cargados aún: no descartar todavía
     local use = ns.ItemUseText(id)
     if not UseSpell(id) and not use then RequestItem(id) return nil, "loading" end
+    -- refuerzos de armadura y otras mejoras permanentes: no son consumibles de buff
+    if ns.IsPermanentEnhancement(id) then return false, "permanent enhancement" end
+    -- de subclase "mejora" sin texto aún: esperar a saber si es permanente
+    if subClassID == ENHANCEMENT_SUBCLASS and not use then RequestItem(id) return nil, "loading" end
     if ns.IsWeaponItem(id) then return true, "weapon" end -- aceites/piedras: siempre
     local buff = ns.ItemLeavesBuff(id)
     if buff == nil then RequestItem(id) return nil, "loading" end
@@ -1000,6 +1017,13 @@ end
 local function MigrateToRegistry(self)
     local tracked = self.cdb.endgame.tracked
     local moves = {}
+    -- refuerzos de armadura (mejoras permanentes) que versiones anteriores tomaron como piedra/aceite
+    for key, t in pairs(tracked) do
+        for id in pairs(t.items) do
+            if ns.IsPermanentEnhancement(id) then t.items[id] = nil end
+        end
+        if next(t.items) == nil then tracked[key] = nil end
+    end
     for key, t in pairs(tracked) do
         for id, how in pairs(t.items) do
             local cat = ns.CONS_BY_ITEM[id]
