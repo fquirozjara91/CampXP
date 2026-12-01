@@ -1,6 +1,10 @@
 -- Generado desde CHANGELOG.md por tools/gen_changelog.py (no editar a mano)
 local ADDON, ns = ...
 ns.CHANGELOG = [[
+## 1.4.8
+- Sleeping Bag: the "missing" alert now only fires when you don't have Well-Rested and the bag is off cooldown, with a clearer message ("Sleeping Bag ready: you don't have Well-Rested"). If the bag is on cooldown, it waits and alerts when it's ready.
+- Fixed: Leatherworking armor kits (permanent enhancements) were listed as weapon consumables (like stones, oils or poisons).
+
 ## 1.4.7
 - End Game: **presets by spec**. Right-click the Consumables icon, pick your spec (all classes) and a level: Casual (food), Gamer (+ main elixirs) or Hardcore (+ scroll and flask). Based on a WoW Forever consumables guide.
   - The Consumables and Food grids show your spec's items first, then the ones you're missing in grey, then everything else.
