@@ -152,6 +152,8 @@ local function Remember(a)
 end
 
 local function Refresh()
+    -- auras protegidas (combate/contenido restringido): no leer, se conserva lo último conocido
+    if ns.AurasLocked() then return end
     wipe(known)
     if not (C_UnitAuras and C_UnitAuras.GetAuraDataByIndex) then return end
     for i = 1, 40 do
@@ -175,7 +177,7 @@ function ns:DevAuraUpdate(info)
         end
     end
     for _, a in ipairs(info.addedAuras or {}) do Remember(a) end
-    if C_UnitAuras and C_UnitAuras.GetAuraDataByAuraInstanceID then
+    if C_UnitAuras and C_UnitAuras.GetAuraDataByAuraInstanceID and not ns.AurasLocked() then
         for _, iid in ipairs(info.updatedAuraInstanceIDs or {}) do
             local ok, a = pcall(C_UnitAuras.GetAuraDataByAuraInstanceID, "player", iid)
             if ok then Remember(a) end
@@ -246,7 +248,7 @@ local frame
 
 local function OwnAuras()
     local list = {}
-    if not (C_UnitAuras and C_UnitAuras.GetAuraDataByIndex) then return list end
+    if ns.AurasLocked() or not (C_UnitAuras and C_UnitAuras.GetAuraDataByIndex) then return list end
     for i = 1, 40 do
         local ok, a = pcall(C_UnitAuras.GetAuraDataByIndex, "player", i, "HELPFUL")
         if not ok or not a then break end

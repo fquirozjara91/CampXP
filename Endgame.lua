@@ -1380,7 +1380,7 @@ function ns:OnPlayerAura(info)
         if GoodAura(a) then cands[#cands + 1] = a end
     end
     -- volver a tomarlo con el buff puesto lo renueva (no lo añade)
-    if C_UnitAuras and C_UnitAuras.GetAuraDataByAuraInstanceID then
+    if C_UnitAuras and C_UnitAuras.GetAuraDataByAuraInstanceID and not ns.AurasLocked() then
         for _, iid in ipairs(info.updatedAuraInstanceIDs or {}) do
             local ok, a = pcall(C_UnitAuras.GetAuraDataByAuraInstanceID, "player", iid)
             -- renovado ahora mismo: termina ~duración desde ya
@@ -1415,7 +1415,7 @@ function ns:CheckConsumables(reason, force)
     local eg = self.cdb.endgame
     if not next(eg.tracked) and not self:ActivePreset() then return end
     -- auras protegidas: esperar a que se liberen (máx. 20 s; luego con lo último leído)
-    if (ns.AurasLocked() or InCombatLockdown()) and not force then
+    if (ns.AurasLocked() or ns.Bool(InCombatLockdown)) and not force then
         pendingCheck = pendingCheck or { reason = reason, t = GetTime() }
         return
     end
