@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.4.9
+- Camp grid: professions are detected more reliably, and the grid updates by itself when you learn or unlearn a profession.
+- Weapon consumables: Dense Weightstone, Elemental Sharpening Stone and all wizard and mana oils are now recognized right away.
+- Improved consumable and food detection: raid buff foods and more foods (Big Bear Steak, Lobster Stew, Sagefish Delight, Steaming Stag Steak and others), Warmed Rumsey Rum with Cream, and more consumables verified in-game (flasks, Elixir of the Grizzly, max health and spell power elixirs).
+- Troll's Blood potions of every rank, and the Rat, Frog and Cat familiar scrolls, now count as the same buff (only the best one is needed).
+- Fixed: CampXP no longer tries to read buffs while the game hides them (combat or restricted content); it keeps the last known state and checks again when they are available.
+
 ## 1.4.8
 - Sleeping Bag: the "missing" alert now only fires when you don't have Well-Rested and the bag is off cooldown, with a clearer message ("Sleeping Bag ready: you don't have Well-Rested"). If the bag is on cooldown, it waits and alerts when it's ready.
 - Fixed: Leatherworking armor kits (permanent enhancements) were listed as weapon consumables (like stones, oils or poisons).
