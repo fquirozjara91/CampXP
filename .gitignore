@@ -4,3 +4,7 @@ Thumbs.db
 *.zip
 RELEASE_NOTES.md
 .release/
+
+# Notas locales
+REPORTE_ERRORES_*.md
+__pycache__/

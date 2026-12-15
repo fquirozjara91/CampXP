@@ -11,3 +11,4 @@ ignore:
   - docs
   - tools
   - CLAUDE.md
+  - .claude
