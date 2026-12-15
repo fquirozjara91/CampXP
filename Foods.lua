@@ -14,6 +14,15 @@ ns.FOOD_DB = {
     [249870] = { xp = 5, wf = true, keys = { "Heal" } }, -- Sage's Tea (Wowhead)
     [250068] = { xp = 5, wf = true, keys = { "Sta" } }, -- Savory Turtle Stew (Wowhead)
     [250069] = { xp = 5, wf = true, keys = { "Agi" } }, -- Flank au Poivre (Wowhead)
+    [3726] = { xp = 5, wf = true, keys = { "Str" } }, -- Big Bear Steak
+    [3729] = { xp = 5, wf = true, keys = { "Sta" } }, -- Soothing Turtle Bisque
+    [12224] = { xp = 5, wf = true, keys = { "Int" } }, -- Crispy Bat Wing
+    [13933] = { xp = 5, wf = true, keys = { "SP" } }, -- Lobster Stew
+    [16766] = { xp = 5, wf = true, keys = { "Sta" } }, -- Undermine Clam Chowder
+    [16971] = { wf = true, keys = { "Sta", "Spi" } }, -- Clamlette Surprise
+    [21217] = { xp = 5, wf = true, keys = { "SP" } }, -- Sagefish Delight
+    [250071] = { xp = 5, wf = true, keys = { "Str" } }, -- Steaming Stag Steak
+    [263509] = { xp = 5, wf = true, keys = { "Sta" } }, -- Skywall Souffle
     -- END DISCOVERED
     -- comidas de raid (Classic; el tooltip del juego manda si difiere)
     [21023] = { wf = true, keys = { "Sta" } },         -- Dirge's Kickin' Chimaerok Chops

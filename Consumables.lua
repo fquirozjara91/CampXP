@@ -56,11 +56,12 @@ ns.CONS_DB = {
       items = { 5997, 3389, 8951, 13445 } },     -- Elixir of Minor / – / Greater / Superior Defense
     -- Forever no tiene elixir de Aguante: los de Fortitude suben la salud máxima. Rangos de la
     -- misma línea se reemplazan entre sí (comprobado con los Mageblood)
-    { key = "hp", label = L["Max health"],
+    { key = "hp", confirmed = true, label = L["Max health"],
       items = { 2458, 3825,                      -- Elixir of Minor Fortitude, Fortitude (Classic)
                 250334, 250335 } },              -- Forever: Elixir of Fortitude (+200), Greater Fortitude (+400)
-    { key = "regen", items = { 20004 } },        -- Major Troll's Blood (salud cada 5 s)
-    { key = "sp", label = L["Spell power"],
+    -- Troll's Blood (salud cada 5 s): rangos de la misma línea, como los Mageblood (se asume que se reemplazan)
+    { key = "regen", confirmed = true, items = { 3382, 3388, 3826, 20004 } }, -- Minor, Strong, Mighty, Major Troll's Blood
+    { key = "sp", confirmed = true, label = L["Spell power"],
       items = { 9155, 13454 } },                 -- Arcane Elixir, Greater Arcane Elixir
     { key = "shadow", items = { 9264 } },        -- Elixir of Shadow Power
     { key = "fire", label = L["Fire power"],
@@ -71,7 +72,7 @@ ns.CONS_DB = {
     { key = "arthas", items = { 9088 } },        -- Gift of Arthas
 
     ------------------------------------------------------------------ Flasks: uno a la vez
-    { key = "flask", label = L["Flask"],
+    { key = "flask", confirmed = true, label = L["Flask"],
       items = { 13510, 13511, 13512, 13513,      -- Titans, Distilled Wisdom, Supreme Power, Chromatic
                 274273, 274274, 274275, 274276 } }, -- Forever: Natural Accuracy / Aggression / Precision / Swiftness
 
@@ -87,7 +88,7 @@ ns.CONS_DB = {
     { key = "mageblood", confirmed = true, label = L["Mana regeneration"],
       items = { 250339, 250340, 20007, 250341 } }, -- Minor, Lesser Mageblood, Mageblood, Greater Mageblood
     { key = "ferocity", items = { 250350 } },    -- Elixir of Ferocity (Str + Agi)
-    { key = "grizzly", items = { 250351 } },     -- Elixir of the Grizzly (Str + crit)
+    { key = "grizzly", confirmed = true, items = { 250351 } },     -- Elixir of the Grizzly (Str + crit)
     { key = "owl", items = { 250337 } },         -- Elixir of the Owl (Int + crit)
     { key = "whale", items = { 250348 } },       -- Elixir of the Whale (Spi + crit)
     { key = "sagesF", items = { 250338 } },      -- Elixir of Sages (Spi + crit)
@@ -97,11 +98,14 @@ ns.CONS_DB = {
     { key = "cleric", items = { 250333 } },      -- Greater Cleric's Elixir (sanación)
     { key = "nature", items = { 250343 } },      -- Elixir of Nature Power
     { key = "minorarc", items = { 247754 } },    -- Minor Arcane Elixir
+    -- Familiares (Intelecto): un familiar a la vez (se asume; sin probar juntos)
+    { key = "familiar", confirmed = true, items = { 275069, 277483, 277493 } }, -- Scroll of Rat / Frog / Cat Familiar
 
     ------------------------------------------------------------------ Descubiertos en el juego
     -- (generado por tools/import_discoveries.py: no editar a mano dentro del bloque)
     -- BEGIN DISCOVERED
     { key = "d247755", confirmed = true, items = { 247755 } }, -- Elixir of Minor Force > Elixir of Minor Force (1245249, 30 min)
+    { key = "d227286", confirmed = true, items = { 227286 } }, -- Warmed Rumsey Rum with Cream > Warmed Rumsey with Cream (460332, 45 min)
     -- END DISCOVERED
 }
 
@@ -110,19 +114,20 @@ ns.CONS_DB = {
 --   enchant = ID del encantamiento temporal (vale en cualquier idioma)
 -- Lo que no está aquí se aprende al usarlo: "probable" y confirmado tras 3 aplicaciones iguales.
 ns.WEAPON_DB = {
-    [7964]  = { text = "Sharpened +6" },                          -- Solid Sharpening Stone (probado)
+    [7964]  = { text = "Sharpened +6", enchant = 483 },           -- Solid Sharpening Stone (probado)
     [7965]  = { text = "Weighted +6" },                           -- Solid Weightstone (probado)
     [12404] = { text = "Sharpened +8" },                          -- Dense Sharpening Stone (probado)
-    [12643] = { text = "Weighted +8", enchant = 1703 },           -- Dense Weightstone
+    [12643] = { text = "Weighted +8", enchant = 1703 },           -- Dense Weightstone (probado)
     [18262] = { enchant = 2506 },                                 -- Elemental Sharpening Stone (texto: se aprende)
-    -- aceites de encantador (hechizos 25117-25123 > encantamientos 2623-2629, classicdb)
-    [20744] = { enchant = 2623 },                                 -- Minor Wizard Oil
-    [20745] = { enchant = 2624 },                                 -- Minor Mana Oil
-    [20747] = { enchant = 2625 },                                 -- Lesser Mana Oil
-    [20746] = { enchant = 2626 },                                 -- Lesser Wizard Oil
-    [20750] = { enchant = 2627 },                                 -- Wizard Oil
-    [20749] = { enchant = 2628 },                                 -- Brilliant Wizard Oil
-    [20748] = { enchant = 2629 },                                 -- Brilliant Mana Oil
+    -- aceites de encantador (hechizos 25117-25123 > encantamientos 2623-2629, classicdb):
+    -- el arma muestra el nombre del aceite (probado con Wizard Oil: "Wizard Oil", 2627)
+    [20744] = { text = "Minor Wizard Oil", enchant = 2623 },
+    [20745] = { text = "Minor Mana Oil", enchant = 2624 },
+    [20747] = { text = "Lesser Mana Oil", enchant = 2625 },
+    [20746] = { text = "Lesser Wizard Oil", enchant = 2626 },
+    [20750] = { text = "Wizard Oil", enchant = 2627 },             -- (probado)
+    [20749] = { text = "Brilliant Wizard Oil", enchant = 2628 },
+    [20748] = { text = "Brilliant Mana Oil", enchant = 2629 },
     -- venenos de pícaro: la línea del arma es el nombre del veneno (Wowhead)
     [3776]  = { text = "Crippling Poison II", enchant = 603 },
     [8926]  = { text = "Instant Poison IV" },

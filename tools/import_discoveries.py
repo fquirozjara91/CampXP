@@ -7,8 +7,8 @@ Uso:
 Sin --write solo muestra el informe. Con --write:
   - comidas nuevas (XP o Well Fed)      > bloque DISCOVERED de Foods.lua
   - consumibles nuevos (sin grupo)       > un grupo propio en el bloque DISCOVERED de Consumables.lua
-Lo que necesita revisión (ítems de grupos sin confirmar, piedras/aceites y buffs que
-no se acumulan) solo se informa: se edita a mano en Consumables.lua.
+Lo que necesita revisión (ítems de grupos sin confirmar, buffs que no se acumulan) y las
+piedras/aceites/venenos (contrastados con ns.WEAPON_DB) solo se informa: se edita a mano.
 """
 import re
 import sys
@@ -97,6 +97,17 @@ def registry_groups(text):
     return out
 
 
+def weapon_registry(text):
+    """ns.WEAPON_DB: ítem > {text, enchant}."""
+    m = re.search(r"ns\.WEAPON_DB\s*=\s*\{(.*?)\n\}", text, re.S)
+    out = {}
+    for e in re.finditer(r"\[(\d+)\]\s*=\s*\{([^}]*)\}", m.group(1) if m else ""):
+        t = re.search(r'text\s*=\s*"([^"]*)"', e.group(2))
+        n = re.search(r"enchant\s*=\s*(\d+)", e.group(2))
+        out[int(e.group(1))] = {"text": t and t.group(1), "enchant": n and int(n.group(1))}
+    return out
+
+
 def num(v):
     try:
         return int(v)
@@ -164,12 +175,16 @@ def main():
     groups = registry_groups(ctext)
     # vínculos exactos del addon (ítems usados aunque no pasaran por la ventana de revisión)
     for iid, l in links.items():
-        if l.get("exact") and iid not in cons and (l.get("spell") or l.get("wtext")):
+        if l.get("exact") and iid not in cons and (l.get("spell") or l.get("wtext") or l.get("enchant")):
             cons[iid] = {"name": None, "aura": l.get("spell"), "auraName": l.get("name"),
-                         "wtext": l.get("wtext"), "weapon": bool(l.get("wtext") or l.get("enchant")), "fromLink": True}
+                         "wtext": l.get("wtext"), "enchant": l.get("enchant"),
+                         "weapon": bool(l.get("wtext") or l.get("enchant")), "fromLink": True}
     for iid, e in cons.items():
-        if not e.get("group") and iid in groups and not re.match(r"d\d+$", groups[iid]):
+        # el grupo actual del registro manda (el guardado puede ser de un grupo ya fusionado)
+        if iid in groups and not re.match(r"d\d+$", groups[iid]):
             e["group"] = groups[iid]
+        elif e.get("group") and e["group"] not in set(groups.values()):
+            e["group"] = None
     known_food = {int(x) for x in re.findall(r"^\s*\[(\d+)\]\s*=", ftext, re.M)}
 
     # ------------------------------------------------------------ comidas
@@ -188,11 +203,33 @@ def main():
         new_food.append((fid, f"[{fid}] = {{ {', '.join(parts)} }}, -- {f.get('name') or '?'}"))
 
     # ------------------------------------------------------------ consumibles
-    new_cons, review, confirm = [], [], set()
+    new_cons, review, confirm, weapons = [], [], set(), []
+    weapon_reg = weapon_registry(ctext)
     for iid, e in sorted(cons.items()):
         name = e.get("name") or "?"
         if e.get("weapon"):
-            review.append(f"piedra/aceite: {name} ({iid}) > {e.get('wtext')}  (se detecta solo; no va al registro)")
+            wtext, ench = e.get("wtext"), e.get("enchant") or (links.get(iid) or {}).get("enchant")
+            reg = weapon_reg.get(iid)
+            seen = f"texto {wtext!r}, encantamiento {ench}"
+            if not reg:
+                weapons.append(f"AGREGAR al registro: {name} ({iid}) > {seen}")
+            else:
+                diffs = []
+                if wtext and reg.get("text") and reg["text"] != wtext:
+                    diffs.append(f"texto registro {reg['text']!r} ≠ visto {wtext!r}")
+                if ench and reg.get("enchant") and reg["enchant"] != ench:
+                    diffs.append(f"encantamiento registro {reg['enchant']} ≠ visto {ench}")
+                missing = []
+                if wtext and not reg.get("text"):
+                    missing.append(f'text = "{wtext}"')
+                if ench and not reg.get("enchant"):
+                    missing.append(f"enchant = {ench}")
+                if diffs:
+                    weapons.append(f"DIFERENCIA: {name} ({iid}): " + "; ".join(diffs))
+                elif missing:
+                    weapons.append(f"completar: {name} ({iid}) con " + ", ".join(missing))
+                else:
+                    weapons.append(f"verificado: {name} ({iid}) > {seen}")
             continue
         if iid in in_registry and not e.get("group"):
             continue  # ya está en el bloque de descubiertos
@@ -224,8 +261,13 @@ def main():
     print(f"Para revisar: {len(review)}")
     for l in review:
         print("  " + l)
-    print(f"No se acumulan (agrupar a mano): {len(pairs)}")
-    for p in pairs.values():
+    pend = [p for p in pairs.values()
+            if not (p.get("item") in groups and groups.get(p.get("item")) == groups.get(p.get("lostItem")))]
+    print(f"Armas (contra ns.WEAPON_DB): {len(weapons)}")
+    for l in weapons:
+        print("  " + l)
+    print(f"No se acumulan (agrupar a mano): {len(pend)}  (ya agrupados: {len(pairs) - len(pend)})")
+    for p in pend:
         who = "buff de otro jugador" if p.get("other") else f"ítem {p.get('lostItem') or '?'}"
         print(f"  {p.get('itemName')} ({p.get('item')}) reemplazó {p.get('lostName')} ({p.get('lost')}, {who}) x{p.get('n')}")
 

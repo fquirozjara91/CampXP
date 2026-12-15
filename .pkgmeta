@@ -10,3 +10,4 @@ ignore:
   - RELEASE_NOTES.md
   - docs
   - tools
+  - CLAUDE.md
