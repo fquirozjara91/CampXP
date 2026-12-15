@@ -113,6 +113,16 @@ ns.WEAPON_DB = {
     [7964]  = { text = "Sharpened +6" },                          -- Solid Sharpening Stone (probado)
     [7965]  = { text = "Weighted +6" },                           -- Solid Weightstone (probado)
     [12404] = { text = "Sharpened +8" },                          -- Dense Sharpening Stone (probado)
+    [12643] = { text = "Weighted +8", enchant = 1703 },           -- Dense Weightstone
+    [18262] = { enchant = 2506 },                                 -- Elemental Sharpening Stone (texto: se aprende)
+    -- aceites de encantador (hechizos 25117-25123 > encantamientos 2623-2629, classicdb)
+    [20744] = { enchant = 2623 },                                 -- Minor Wizard Oil
+    [20745] = { enchant = 2624 },                                 -- Minor Mana Oil
+    [20747] = { enchant = 2625 },                                 -- Lesser Mana Oil
+    [20746] = { enchant = 2626 },                                 -- Lesser Wizard Oil
+    [20750] = { enchant = 2627 },                                 -- Wizard Oil
+    [20749] = { enchant = 2628 },                                 -- Brilliant Wizard Oil
+    [20748] = { enchant = 2629 },                                 -- Brilliant Mana Oil
     -- venenos de pícaro: la línea del arma es el nombre del veneno (Wowhead)
     [3776]  = { text = "Crippling Poison II", enchant = 603 },
     [8926]  = { text = "Instant Poison IV" },

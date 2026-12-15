@@ -15,4 +15,11 @@ ns.FOOD_DB = {
     [250068] = { xp = 5, wf = true, keys = { "Sta" } }, -- Savory Turtle Stew (Wowhead)
     [250069] = { xp = 5, wf = true, keys = { "Agi" } }, -- Flank au Poivre (Wowhead)
     -- END DISCOVERED
+    -- comidas de raid (Classic; el tooltip del juego manda si difiere)
+    [21023] = { wf = true, keys = { "Sta" } },         -- Dirge's Kickin' Chimaerok Chops
+    [20452] = { wf = true, keys = { "Str" } },         -- Smoked Desert Dumplings
+    [13931] = { wf = true, keys = { "MP5" } },         -- Nightfin Soup
+    [13928] = { wf = true, keys = { "Agi" } },         -- Grilled Squid
+    [18254] = { wf = true, keys = { "Int" } },         -- Runn Tum Tuber Surprise
+    [18045] = { wf = true, keys = { "Sta", "Spi" } },  -- Tender Wolf Steak
 }

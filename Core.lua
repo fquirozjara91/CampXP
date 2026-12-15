@@ -840,6 +840,9 @@ local PROF_SPELLS = {
     { 2575, 2576, 3564, 10248, 2580, 2656 }, { 8613, 8617, 8618, 10768 }, { 3908, 3909, 3910, 12180 },
 }
 
+-- ID de línea de habilidad de cada profesión (mismo orden que PROFESSIONS)
+local PROF_SKILL_LINES = { 171, 164, 185, 333, 202, 129, 356, 182, 165, 186, 393, 197 }
+
 -- Profesiones del personaje: { [índice] = true }
 function ns:PlayerProfessions()
     local have = {}
@@ -857,6 +860,7 @@ function ns:PlayerProfessions()
         while i <= GetNumSkillLines() and i < 200 do
             local name, isHeader, isExpanded = GetSkillLineInfo(i)
             if isHeader and not isExpanded and ExpandSkillHeader and not isSecret(name) then
+                ns.profScanAt = GetTime() -- desplegar dispara SKILL_LINES_CHANGED: se ignora
                 collapsed[#collapsed + 1] = name
                 pcall(ExpandSkillHeader, i)
             end
@@ -873,7 +877,26 @@ function ns:PlayerProfessions()
             end
         end
     end
-    -- 2) hechizos de profesión conocidos
+    -- 2) API de profesiones (clientes que la tienen): por ID de línea de habilidad, sin depender del idioma
+    if GetProfessions and GetProfessionInfo then
+        local ok, p1, p2, arch, fish, cook, aid = pcall(GetProfessions)
+        if ok then
+            for _, index in pairs({ p1, p2, arch, fish, cook, aid }) do
+                if not isSecret(index) then
+                    local ok2, name, _, _, _, _, _, skillLine = pcall(GetProfessionInfo, index)
+                    if ok2 then
+                        Match(name)
+                        if skillLine and not isSecret(skillLine) then
+                            for idx, sl in ipairs(PROF_SKILL_LINES) do
+                                if sl == skillLine then have[idx] = true end
+                            end
+                        end
+                    end
+                end
+            end
+        end
+    end
+    -- 3) hechizos de profesión conocidos
     local known = IsPlayerSpell or IsSpellKnown
     if known then
         for idx, spells in ipairs(PROF_SPELLS) do
@@ -1498,6 +1521,10 @@ function ns:PLAYER_LOGIN()
     ev:RegisterEvent("PLAYER_UPDATE_RESTING")
     ev:RegisterEvent("PLAYER_ENTERING_WORLD")
     ev:RegisterEvent("PLAYER_LEVEL_UP")
+    -- profesión aprendida u olvidada: refresca la grilla del campamento
+    if C_EventUtils == nil or not C_EventUtils.IsEventValid or C_EventUtils.IsEventValid("SKILL_LINES_CHANGED") then
+        ev:RegisterEvent("SKILL_LINES_CHANGED")
+    end
     for event in pairs(INTERACT_EVENTS) do
         if C_EventUtils == nil or not C_EventUtils.IsEventValid or C_EventUtils.IsEventValid(event) then
             ev:RegisterEvent(event)
@@ -1526,6 +1553,23 @@ function ns:BAG_UPDATE_DELAYED()
     -- grilla abierta: recalcular posiciones de stacks (la bolsa cambió)
     local D = self.Display
     if D and D.picker and D.picker:IsShown() and not InCombatLockdown() then D:BuildPicker() end
+end
+
+-- Profesión aprendida u olvidada. Se ignoran los eventos que provoca el propio escaneo
+-- (desplegar/plegar categorías) y se agrupan los que llegan seguidos.
+local skillRefresh = false
+function ns:SKILL_LINES_CHANGED()
+    if GetTime() - (self.profScanAt or 0) < 1 or skillRefresh then return end
+    skillRefresh = true
+    C_Timer.After(1, function()
+        skillRefresh = false
+        ns:ComputeState()
+        local D = ns.Display
+        if D then
+            D:UpdateSecure()
+            if D.picker and D.picker:IsShown() and not InCombatLockdown() then D:BuildPicker() end
+        end
+    end)
 end
 
 -- misión del saco entregada: mostrar su icono

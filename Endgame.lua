@@ -377,7 +377,9 @@ function ns:WeaponSlotRemaining(id)
     local rem = { main = 0, off = 0 }
     local link = self:ItemLink(id)
     for _, e in ipairs(ns.WeaponEnchants()) do
-        local mine = (link and link.wtext and e.text == link.wtext) or (not (link and link.wtext) and EnchantLooksLike(e, id))
+        local mine = (link and link.wtext and e.text == link.wtext)
+            or (link and link.reg and link.enchant and e.enchant == link.enchant)
+            or (not (link and link.wtext) and EnchantLooksLike(e, id))
         if mine and rem[e.slot] and e.rem > rem[e.slot] then rem[e.slot] = e.rem end
     end
     return rem
@@ -778,8 +780,23 @@ end
 function ns:ItemLink(id)
     -- registro de piedras/aceites/venenos comprobados: manda sobre lo aprendido
     local reg = ns.WEAPON_REG and ns.WEAPON_REG[id]
-    if reg and (reg.wtext or reg.enchant) then return reg end
-    return self.db.consLinks and self.db.consLinks[id]
+    local learned = self.db.consLinks and self.db.consLinks[id]
+    if reg and (reg.wtext or reg.enchant) then
+        -- registro con solo el ID del encantamiento: suma el texto del arma aprendido al aplicarlo
+        if not reg.wtext and learned and learned.wtext then
+            reg.merged = reg.merged or {}
+            local m = reg.merged[learned.wtext]
+            if not m then
+                m = {}
+                for k, v in pairs(reg) do if k ~= "merged" then m[k] = v end end
+                m.wtext = learned.wtext
+                reg.merged[learned.wtext] = m
+            end
+            return m
+        end
+        return reg
+    end
+    return learned
 end
 
 -- Estado del vínculo de un arma: "confirmed", "probable" (n de 3) o nil
@@ -1266,10 +1283,17 @@ end
 -- Anota una aplicación observada: "probable" hasta verla WEAPON_CONFIRM veces igual y nunca distinta
 local function ObserveWeapon(self, id, e, dur)
     local reg = ns.WEAPON_REG and ns.WEAPON_REG[id]
-    if reg and (reg.wtext or reg.enchant) then return end -- ya comprobado en el registro
+    if reg and reg.wtext then return end -- ya comprobado en el registro
     self.db.consLinks = self.db.consLinks or {}
     local link = self.db.consLinks[id]
     if link and link.manual then return end -- elegido a mano: no se toca
+    if reg and reg.enchant then
+        -- registro con solo el ID: se aprende en silencio el texto del arma (si el ID coincide)
+        if e.text and (not e.enchant or e.enchant == reg.enchant) then
+            self.db.consLinks[id] = { wtext = e.text, enchant = reg.enchant, exact = true, weapon = true, conf = true }
+        end
+        return
+    end
     if not (link and link.obs) then
         -- vínculo de versiones anteriores (sin conteo): se reemplaza por lo que se observe ahora
         link = { exact = true, weapon = true, obs = {} }
