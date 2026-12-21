@@ -62,4 +62,25 @@ check(ids[12451] and not ids[12217], "grilla de consumibles sin el chili")
 -- comidas de la guía de Mago (Forever)
 check(ns.FOOD_DB[13928].keys[1] == "Crit" and ns.FOOD_DB[13935].keys[1] == "SP"
       and ns.FOOD_DB[250075].keys[1] == "Int" and ns.FOOD_DB[249876].keys[1] == "Spi", "Squid (Crit), Baked Salmon, Raptor, Smoothie")
+-- comidas de la guía de Druida y las que Forever cambió
+local FD = ns.FOOD_DB
+check(FD[250081].keys[1] == "Sta" and FD[13931].keys[1] == "SP" and FD[18045].keys[1] == "Agi" and #FD[18045].keys == 1
+      and FD[20452].xp == 5 and FD[18254].xp == 5, "Clam Linguine, Nightfin, Wolf Steak, Dumplings, Runn Tum")
+-- presets: ningún ítem queda anulado por otro de la misma lista
+local COMBINED = { [13452] = 17538, [250328] = 1250918, [250337] = 1250940, [250351] = 1250986, [250329] = 1250920,
+                   [250338] = 1250941, [250348] = 1250981, [13453] = 17537 }
+local bad
+for class, specs in pairs(ns.PRESETS) do
+    for _, spec in ipairs(specs) do
+        for _, a in ipairs(spec.items) do
+            local g = G[a.id]
+            for _, b in ipairs(spec.items) do
+                local aura = COMBINED[b.id]
+                if g and aura and g.coverSet[aura] and not (g.above and g.above[a.id]) then bad = class .. " " .. spec.key .. " " .. a.id end
+                if g and a ~= b and G[b.id] == g then bad = class .. " " .. spec.key .. " " .. a.id .. "/" .. b.id end
+            end
+        end
+    end
+end
+check(not bad, "presets sin consumibles anulados" .. (bad and (": " .. bad) or ""))
 print(ok_all and "GROUPS OK" or "GROUPS FAILED")

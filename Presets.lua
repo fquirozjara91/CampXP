@@ -4,7 +4,7 @@
 --
 --   tier 1 = Casual (lo básico: comida, venenos)
 --   tier 2 = Gamer (+ elixires principales)
---   tier 3 = Hardcore (+ pergamino y frasco)
+--   tier 3 = Hardcore (+ lo más caro y frasco)
 --   kind   = "food" (grilla de comida) o "cons" (consumibles)
 --
 -- Pociones, runas y componentes no van: duran poco o no son buffs (CampXP vigila 15 min o más).
@@ -20,7 +20,9 @@ local SAGES_TEA, TURTLE_STEW, FLANK, DUMPLINGS, LOBSTER = 249870, 250068, 250069
 local CLERIC, OWL, GMAGEBLOOD, WHALE = 250333, 250337, 250341, 250348
 local MONGOOSE, FIREWATER, GRIZZLY, PHALANX, BRUTE = 13452, 12820, 250351, 250329, 13453
 local HOLY, NATURE, GARCANE, SHADOW = 21546, 250343, 13454, 9264
-local SCROLL_AGI, SCROLL_STR = 10309, 10310
+-- Los pergaminos no van: Mongoose y Grizzly los anulan. Juju Power (+30) supera a Grizzly (+25)
+-- y Ground Scorpok Assay (+25 Agi) se acumula con todo
+local SCORPOK, JUJU_POWER = 8412, 12451
 local TITANS, WISDOM, SUPREME = 13510, 13511, 13512
 local INSTANT6 = 8928
 
@@ -31,7 +33,7 @@ local TANK = { F(TURTLE_STEW), C(PHALANX, 2), C(TITANS, 3) }
 ns.PRESETS = {
     HUNTER = {
         { key = "all", name = L["All specs"],
-          items = { F(FLANK), C(MONGOOSE, 2), C(SCROLL_AGI, 3), C(TITANS, 3) } },
+          items = { F(FLANK), C(MONGOOSE, 2), C(SCORPOK, 3), C(TITANS, 3) } },
     },
     PALADIN = {
         { key = "holy", name = L["Holy"], items = HEALER },
@@ -49,7 +51,7 @@ ns.PRESETS = {
         { key = "prot", name = L["Protection"],
           items = { F(TURTLE_STEW), C(PHALANX, 2), C(BRUTE, 2), C(TITANS, 3) } },
         { key = "dps", name = L["Arms / Fury"],
-          items = { F(DUMPLINGS), C(GRIZZLY, 2), C(FIREWATER, 2), C(SCROLL_STR, 3), C(TITANS, 3) } },
+          items = { F(DUMPLINGS), C(GRIZZLY, 2), C(FIREWATER, 2), C(JUJU_POWER, 3), C(TITANS, 3) } },
     },
     MAGE = {
         { key = "all", name = L["All specs"],
@@ -71,7 +73,7 @@ ns.PRESETS = {
     },
     ROGUE = {
         { key = "all", name = L["All specs"],
-          items = { F(FLANK), C(INSTANT6, 1), C(MONGOOSE, 2), C(FIREWATER, 2), C(SCROLL_AGI, 3), C(TITANS, 3) } },
+          items = { F(FLANK), C(INSTANT6, 1), C(MONGOOSE, 2), C(FIREWATER, 2), C(SCORPOK, 3), C(TITANS, 3) } },
     },
 }
 

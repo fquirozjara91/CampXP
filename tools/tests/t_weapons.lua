@@ -56,5 +56,5 @@ local r2 = ns:WeaponSlotRemaining(18262)
 check(r2.off == 900 and r2.main == 0, "piedra elemental en la secundaria (ID)")
 
 -- 6) Comidas
-check(ns.FOOD_DB[21023].keys[1] == "Sta" and ns.FOOD_DB[18045].keys[2] == "Spi", "comidas de raid en FOOD_DB")
+check(ns.FOOD_DB[21023].keys[1] == "Sta" and ns.FOOD_DB[18045].keys[1] == "Agi", "comidas de raid en FOOD_DB")
 print(ok_all and "WEAPONS OK" or "WEAPONS FAILED")
