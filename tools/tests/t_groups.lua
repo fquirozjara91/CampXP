@@ -59,4 +59,7 @@ ns.PresetItems = function() return {} end
 local ids = {}
 for _, f in ipairs(ns:GetBagConsumables()) do ids[f.id] = true end
 check(ids[12451] and not ids[12217], "grilla de consumibles sin el chili")
+-- comidas de la guía de Mago (Forever)
+check(ns.FOOD_DB[13928].keys[1] == "Crit" and ns.FOOD_DB[13935].keys[1] == "SP"
+      and ns.FOOD_DB[250075].keys[1] == "Int" and ns.FOOD_DB[249876].keys[1] == "Spi", "Squid (Crit), Baked Salmon, Raptor, Smoothie")
 print(ok_all and "GROUPS OK" or "GROUPS FAILED")
