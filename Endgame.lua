@@ -601,10 +601,8 @@ end
 function ns:ItemBuffReady(id)
     local _, key = self:TrackedFor(id)
     if not key then return false end
-    for _, r in ipairs((self.state.consumables and self.state.consumables.list) or {}) do
-        if r.key == key then return r.active == true end
-    end
-    return false
+    local ready = self.state.consumables and self.state.consumables.ready
+    return ready ~= nil and ready[key] == true
 end
 
 function ns:GetBagConsumables()
@@ -621,30 +619,21 @@ function ns:GetBagConsumables()
         end
     end
     -- predeterminado: primero lo de la lista que tienes, luego lo que te falta (gris), luego el resto
-    local preset = self:PresetItems("cons")
+    -- (recomendados, alternativas y opcionales: todos a la vista)
+    local preset, set = self:PresetShown("cons"), {}
     if #preset > 0 then
-        local set = {}
-        for _, id in ipairs(preset) do set[id] = true end
+        for i, id in ipairs(preset) do set[id] = i end
         local function GroupHasPreset(id)
             local t = self:TrackedFor(id)
             if t then for other in pairs(t.items) do if set[other] then return true end end end
             return false
         end
-        local ownedGroups = {}
-        for _, f in ipairs(list) do
-            f.inPreset = set[f.id] or GroupHasPreset(f.id)
-            local t = self:TrackedFor(f.id)
-            if t and f.inPreset then ownedGroups[t] = true end
-        end
+        for _, f in ipairs(list) do f.inPreset = set[f.id] ~= nil or GroupHasPreset(f.id) end
         for _, id in ipairs(preset) do
             if (ns.GetItemCount(id) or 0) == 0 then
-                local t = self:TrackedFor(id)
-                -- otro ítem del mismo grupo (no se acumulan) ya lo cumple; las piedras/venenos van por ítem
-                if not (t and not t.weapon and ownedGroups[t]) then
-                    local _, weapon = self:ConsumableKey(id)
-                    table.insert(list, { id = id, count = 0, missing = true, inPreset = true, weapon = weapon,
-                                         tracked = t ~= nil, ready = self:ItemBuffReady(id) })
-                end
+                local _, weapon = self:ConsumableKey(id)
+                table.insert(list, { id = id, count = 0, missing = true, inPreset = true, weapon = weapon,
+                                     tracked = self:TrackedFor(id) ~= nil, ready = self:ItemBuffReady(id) })
             end
         end
     end
@@ -656,6 +645,7 @@ function ns:GetBagConsumables()
     table.sort(list, function(a, b)
         local ra, rb = Rank(a), Rank(b)
         if ra ~= rb then return ra < rb end
+        if a.missing and b.missing then return set[a.id] < set[b.id] end -- lo que falta: en el orden de la guía
         local fa, fb = ns:IsFavorite(a.id), ns:IsFavorite(b.id)
         if fa ~= fb then return fa end -- favoritos primero
         if a.tracked ~= b.tracked then return a.tracked end
@@ -1086,6 +1076,22 @@ local function MigrateToRegistry(self)
     end
 end
 
+-- Alternativa del predeterminado (de otro grupo) con su buff puesto: Grizzly en vez de Mongoose
+local function AltAura(self, alts, now)
+    local best, bestRem
+    for _, id in ipairs(alts) do
+        local cat = ns.CONS_BY_ITEM[id]
+        local _, useId = UseSpell(id)
+        for spellId, a in pairs(self.auras) do
+            if a.own and ((useId and spellId == useId) or (cat and ns.CatUseSpells(cat)[spellId])) then
+                local rem = (a.expirationTime and a.expirationTime > 0) and (a.expirationTime - now) or math.huge
+                if rem > 0 and (not bestRem or rem > bestRem) then best, bestRem = a, rem end
+            end
+        end
+    end
+    return best, bestRem
+end
+
 function ns:ComputeConsumables(s, now)
     MigrateToRegistry(self)
     self:AutoTrackBag()
@@ -1111,6 +1117,20 @@ function ns:ComputeConsumables(s, now)
         end
         if next(t.items) == nil then eg.tracked[key] = nil end
     end
+    -- alternativas de cada recomendado: basta con una
+    local presetAlts, isAlt = self:PresetAlts("cons"), {}
+    for main, alts in pairs(presetAlts) do
+        if presetSet[main] then
+            for _, id in ipairs(alts) do
+                isAlt[id] = true
+                -- piedra/aceite alternativo en las bolsas: al grupo del arma, para reconocer su línea
+                if (ns.GetItemCount(id) or 0) > 0 and not self:TrackedFor(id)
+                    and not (eg.ignored and eg.ignored[id]) and ns.IsWeaponItem(id) then
+                    self:AddTrack(id, "auto", true)
+                end
+            end
+        end
+    end
     LearnAura(self, now)
     -- automáticos que se acabaron y sin su buff puesto: dejan de vigilarse
     for key, t in pairs(eg.tracked) do
@@ -1127,7 +1147,7 @@ function ns:ComputeConsumables(s, now)
     end
     local warn = (eg.warnMin or 10) * 60
     s.trackedCount, s.activeCount, s.nextLabel = 0, 0, nil
-    s.list = {}
+    s.list, s.ready = {}, {} -- ready: grupo > su buff está puesto (también los que no van en la lista)
     local minRem, anyHave, expiring = math.huge, false, false
     for key, t in pairs(eg.tracked) do
         -- grupos creados antes de 1.4.0-final: completar su firma de estadística
@@ -1145,8 +1165,32 @@ function ns:ComputeConsumables(s, now)
             if n > bestN then best, bestN = id, n end
             if n > 0 and self:IsFavorite(id) then fav = id end
         end
+        -- alternativas del predeterminado: su stock y su buff valen por el recomendado
+        local mainId, others, onlyAlts = nil, {}, true
+        for id in pairs(t.items) do
+            if presetSet[id] then
+                mainId = id
+                for _, alt in ipairs(presetAlts[id] or {}) do
+                    if not t.items[alt] then
+                        others[#others + 1] = alt
+                        local n = ns.GetItemCount(alt) or 0
+                        count = count + n
+                        if n > 0 and self:IsFavorite(alt) then fav = fav or alt end
+                        if n > 0 and not best then best = alt end
+                    end
+                end
+            end
+            if not isAlt[id] then onlyAlts = false end
+        end
+        -- fila de una alternativa: ya la representa la de su recomendado
+        local hidden = onlyAlts and not mainId
         best = fav or best -- el favorito del grupo es el que se muestra/usa
         local active, rem, aura = TrackedAura(self, key, t, now)
+        local viaAlt = false
+        if not active and #others > 0 and not t.weapon then
+            local a, r = AltAura(self, others, now)
+            if a then active, rem, viaAlt = true, r, a.name or true end
+        end
         local covered = not active and CoveredByOther(self, t) or nil
         if covered then
             active = true
@@ -1154,13 +1198,18 @@ function ns:ComputeConsumables(s, now)
         end
         -- con dos armas: decir cuál le falta
         local label = t.label or key
+        if viaAlt then
+            label = (viaAlt ~= true and viaAlt) or label
+        elseif not active and best and not t.items[best] then
+            label = ns.GetItemName(best) or label -- lo que llevas es la alternativa
+        end
         if t.weapon and not active and t.__missingHand and ns.HasOffhandWeapon() then
             local HAND = { main = L["main hand"], off = L["off-hand"], both = L["both hands"] }
             label = format("%s (%s)", label, HAND[t.__missingHand])
         end
         local row = { key = key, t = t, label = label, active = active, remaining = rem, count = count,
-                      itemId = best or next(t.items), buff = self:LinkedBuffName(t),
-                      verified = t.weapon or t.seen or aura ~= nil, coveredBy = covered and covered.name,
+                      itemId = best or mainId or next(t.items), buff = self:LinkedBuffName(t),
+                      verified = t.weapon or t.seen or aura ~= nil or viaAlt ~= false, coveredBy = covered and covered.name,
                       how = aura and (aura.__how or "manual") or (t.weapon and "weapon"), auraName = aura and aura.name }
         if aura and not t.auraName then t.auraName = aura.name end -- coincidencia directa: queda verificado
         -- sin el buff y sin el ítem en las bolsas: no hay nada que hacer > fuera del contador
@@ -1168,12 +1217,14 @@ function ns:ComputeConsumables(s, now)
         row.outOfStock = not active and count == 0
         -- con predeterminado: cuenta la lista completa (también lo que falta comprar);
         -- lo que no es de la lista se ve pero no suma
-        local inPreset = false
-        for id in pairs(t.items) do if presetSet[id] then inPreset = true break end end
+        local inPreset = mainId ~= nil
         row.inPreset = presetOn and inPreset or nil
         row.offList = presetOn and not inPreset or nil
         row.buy = row.inPreset and row.outOfStock or nil
-        if row.offList or (row.outOfStock and not row.buy) then
+        s.ready[key] = active == true
+        if hidden then
+            -- nada: la muestra y la cuenta la fila del recomendado
+        elseif row.offList or (row.outOfStock and not row.buy) then
             table.insert(s.list, row)
         elseif row.buy then
             s.trackedCount = s.trackedCount + 1
@@ -1503,9 +1554,11 @@ function ns:CheckConsumables(reason, force)
     end
     -- predeterminado: lo de tu lista que no tienes (al entrar a mazmorra/raid y en el ready check)
     if (reason == "instance" or reason == "readycheck") and eg.presetBuy ~= false then
-        local food = {}
+        local food, alts = {}, self:PresetAlts("food")
         for _, id in ipairs(self:PresetItems("food")) do
-            if (ns.GetItemCount(id) or 0) == 0 then food[#food + 1] = ns.GetItemName(id) or tostring(id) end
+            local n = ns.GetItemCount(id) or 0
+            for _, alt in ipairs(alts[id] or {}) do n = n + (ns.GetItemCount(alt) or 0) end -- otra comida de la guía también vale
+            if n == 0 then food[#food + 1] = ns.GetItemName(id) or tostring(id) end
         end
         for _, n in ipairs(food) do buy[#buy + 1] = n end
     end

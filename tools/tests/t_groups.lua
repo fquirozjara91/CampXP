@@ -55,7 +55,7 @@ check(added[12451] and not added[12217], "auto vigila Juju Power pero no el chil
 ns.ConsumableKey = function() return "k", false end
 ns.IsTrackedItem = function() return false end
 ns.ItemBuffReady = function() return true end
-ns.PresetItems = function() return {} end
+ns.PresetShown = function() return {} end
 local ids = {}
 for _, f in ipairs(ns:GetBagConsumables()) do ids[f.id] = true end
 check(ids[12451] and not ids[12217], "grilla de consumibles sin el chili")
@@ -73,9 +73,11 @@ local COMBINED = { [13452] = 17538, [250328] = 1250918, [250337] = 1250940, [250
 local bad
 for class, specs in pairs(ns.PRESETS) do
     for _, spec in ipairs(specs) do
-        for _, a in ipairs(spec.items) do
+        local main = {} -- los opcionales y las alternativas sí pueden repetirse
+        for _, e in ipairs(spec.items) do if not e.opt then main[#main + 1] = e end end
+        for _, a in ipairs(main) do
             local g = G[a.id]
-            for _, b in ipairs(spec.items) do
+            for _, b in ipairs(main) do
                 local aura = COMBINED[b.id]
                 if g and aura and g.coverSet[aura] and not (g.above and g.above[a.id]) then bad = class .. " " .. spec.key .. " " .. a.id end
                 if g and a ~= b and G[b.id] == g then bad = class .. " " .. spec.key .. " " .. a.id .. "/" .. b.id end

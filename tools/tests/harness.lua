@@ -5,6 +5,10 @@ local function magic(name)
                            __call = function() return nil end })
 end
 setmetatable(_G, { __index = function(_, k) return magic(k) end })
+-- hechizo "Usar" de los ítems: cada prueba llena ITEM_SPELLS[id] = spellId
+ITEM_SPELLS = {}
+C_Item = setmetatable({ GetItemSpell = function(id) if ITEM_SPELLS[id] then return "use" .. id, ITEM_SPELLS[id] end end },
+                      getmetatable(magic("C_Item")))
 issecretvalue = function() return false end
 NOW = 1000
 GetTime = function() return NOW end

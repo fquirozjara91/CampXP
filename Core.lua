@@ -755,10 +755,10 @@ function ns:GetBagFoods()
     end
     -- predeterminado por spec (End Game): primero la comida de tu lista que tienes,
     -- luego la que te falta (gris) y después el resto
-    local preset = endgame and self.PresetItems and self:PresetItems("food") or {}
+    local preset = endgame and self.PresetShown and self:PresetShown("food") or {}
     local set = {}
-    for _, id in ipairs(preset) do set[id] = true end
-    for _, f in ipairs(list) do f.inPreset = set[f.id] end
+    for i, id in ipairs(preset) do set[id] = i end
+    for _, f in ipairs(list) do f.inPreset = set[f.id] and true or nil end
     for _, id in ipairs(preset) do
         if not bagSnapshot[id] then
             local wf, stat, statKey, statKeys = self:FoodGivesWellFed(id)
@@ -774,6 +774,7 @@ function ns:GetBagFoods()
     table.sort(list, function(a, b)
         local ra, rb = Rank(a), Rank(b)
         if ra ~= rb then return ra < rb end
+        if a.missing and b.missing then return set[a.id] < set[b.id] end -- lo que falta: en el orden de la guía
         local fa, fb = ns:IsFavorite(a.id), ns:IsFavorite(b.id)
         if fa ~= fb then return fa end -- favoritos primero
         if (a.xp == true) ~= (b.xp == true) then return a.xp == true end

@@ -12,6 +12,7 @@ ns.cdb = { endgame = { auto = false, warnMin = 10, tracked = {
     ["db:spi"] = { items = { [250347] = true }, cat = "spi", label = "Spirit", spellName = "Greater Spirit" },
 } } }
 ns.PresetSet = function() return {} end
+ns.PresetAlts = function() return {} end
 ns.ActivePreset = function() return nil end
 ns.GetItemCount = function() return 3 end
 ns.ItemStatSig = function() return nil end

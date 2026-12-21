@@ -1,0 +1,108 @@
+-- Presets con alternativas: todas a la vista en la grilla, pero basta con una
+local ok_all = true
+local function check(c, msg) if not c then ok_all = false; print("FAIL: " .. msg) else print("ok  " .. msg) end end
+local G = ns.CONS_BY_ITEM
+ITEM_SPELLS[250351], ITEM_SPELLS[13452], ITEM_SPELLS[250328] = 1250986, 17538, 1250918
+local CLASS, BAG, FAV = "SHAMAN", {}, nil
+UnitClass = function() return CLASS, CLASS end
+UnitLevel = function() return 60 end
+ns.IsEndgame = function() return true end
+ns.GetItemCount = function(id) return BAG[id] or 0 end
+ns.GetBagSnapshot = function() return BAG end
+ns.GetItemName = function(id) return "item" .. id end
+ns.ItemStatSig = function() return nil end
+ns.IsPermanentEnhancement = function() return false end
+ns.IsFavorite = function(_, id) return FAV == id end
+ns.LinkedBuffName = function() return nil end
+ns.ItemUseText = function() return "use" end
+ns.IsWeaponItem = function(id) return ns.WEAPON_DB[id] ~= nil end
+ns.IsConsumableItem = function(id) return G[id] ~= nil or ns.WEAPON_DB[id] ~= nil end
+ns.HasOffhandWeapon = function() return false end
+local ENCH = {}
+ns.WeaponEnchants = function() return ENCH end
+ns.db = { consLinks = {} }
+
+local function start(class, spec, tier, bag, auras, auto)
+    CLASS, BAG, ENCH, FAV = class, bag, {}, nil
+    ns.cdb = { endgame = { auto = auto ~= false, warnMin = 10, tracked = {}, ignored = {}, preset = { spec = spec, tier = tier } } }
+    ns.auras = auras or {}
+end
+local function compute()
+    local s = {}
+    ns:ComputeConsumables(s, NOW)
+    ns.state = ns.state or {}
+    ns.state.consumables = s
+    local by = {}
+    for _, r in ipairs(s.list) do by[r.key] = r end
+    return s, by
+end
+local function buff(name, rem) return { name = name, own = true, expirationTime = NOW + (rem or 3000), duration = 3600 } end
+
+-- datos: toda la lista está en el registro, sin repetidos y con nombre definido
+local bad
+for class, specs in pairs(ns.PRESETS) do
+    for _, spec in ipairs(specs) do
+        local seen = {}
+        local function one(id, kind)
+            local where = class .. " " .. spec.key .. " " .. tostring(id)
+            if not id then bad = where .. " nil" return end
+            if seen[id] then bad = where .. " repetido" end
+            seen[id] = true
+            if kind == "food" then
+                if not ns.FOOD_DB[id] and not (G[id] and G[id].food) then bad = where .. " no está en FOOD_DB" end
+            elseif not G[id] and not ns.WEAPON_DB[id] then bad = where .. " no está en el registro" end
+        end
+        for _, e in ipairs(spec.items) do
+            one(e.id, e.kind)
+            for _, a in ipairs(e.alts or {}) do one(a, e.kind) end
+        end
+    end
+end
+check(not bad, "presets: IDs en el registro y sin repetir" .. (bad and (": " .. bad) or ""))
+
+-- grilla: recomendados + alternativas a la vista, aunque lleves otro del mismo grupo
+start("SHAMAN", "enh", 3, { [13512] = 1, [250351] = 2 })
+local s, by = compute()
+local ids = {}
+for _, f in ipairs(ns:GetBagConsumables()) do ids[f.id] = (ids[f.id] or 0) + 1 end
+for _, id in ipairs({ 13452, 250351, 9206, 12451, 12820, 246948, 12460, 3824, 20750, 20747, 13512, 274275, 274273, 274274, 13510, 8410 }) do
+    check(ids[id] == 1, "grilla de Mejora muestra " .. id .. " una vez")
+end
+check(#ns:PresetShown("food") == 8, "comidas de Mejora: 7 + chili")
+-- contador: solo los recomendados (Mongoose, Fuerza, AP, aceite, R.O.I.D.S., frasco)
+check(s.trackedCount == 6, "cuenta 6 recomendados, no las alternativas (" .. s.trackedCount .. ")")
+
+-- Grizzly (alternativa, otro grupo) en las bolsas: no pide comprar Mongoose
+local mon = by["db:" .. G[13452].key]
+check(mon and not mon.buy and mon.count == 2 and mon.itemId == 250351, "Grizzly en bolsas vale por Mongoose")
+check(not by["db:grizzly"], "Grizzly no sale como fila aparte")
+-- Grizzly activo: cumple, con su tiempo y su aviso de expiración
+start("SHAMAN", "enh", 2, { [250351] = 2 }, { [1250986] = buff("Elixir of the Grizzly", 300) })
+s, by = compute()
+mon = by["db:" .. G[13452].key]
+check(mon.active and mon.remaining == 300 and mon.expiring and mon.label == "Elixir of the Grizzly", "Grizzly activo cumple y avisa al expirar")
+check(ns:ItemBuffReady(250351), "check verde en Grizzly aunque no tenga fila")
+check(by["db:str"].coveredBy == "Elixir of the Grizzly", "y cubre la Fuerza")
+-- mismo grupo: Juju Power vale por Greater Strength, también sin vigilancia automática
+start("SHAMAN", "enh", 2, { [12451] = 1 }, {}, false)
+s, by = compute()
+check(by["db:str"].count == 1 and not by["db:str"].buy and by["db:str"].itemId == 12451, "Juju Power vale por Greater Strength")
+-- aceite alternativo puesto, sin vigilancia automática
+start("SHAMAN", "enh", 2, { [20750] = 1 }, {}, false)
+ENCH = { { slot = "main", text = "Wizard Oil", rem = 1500, enchant = 2627, key = "main:Wizard Oil" } }
+s, by = compute()
+check(by.weapon and by.weapon.active and by.weapon.remaining == 1500, "Wizard Oil vale por Shadow Oil")
+-- sin nada: se pide comprar el recomendado, no la alternativa
+start("SHAMAN", "enh", 3, {})
+s, by = compute()
+local names = {}
+for _, r in ipairs(s.list) do if r.buy then names[r.itemId] = true end end
+check(names[13452] and names[9206] and names[13512] and names[3824] and not names[250351] and not names[12451], "comprar: solo recomendados")
+-- opcional en las bolsas: se ve, no cuenta
+start("WARRIOR", "dps", 3, { [21151] = 1 })
+s, by = compute()
+check(by["db:rumsey"] and by["db:rumsey"].offList, "el ron es opcional: no cuenta")
+-- nivel Casual: sin elixires ni sus alternativas
+start("PALADIN", "ret", 1, {})
+check(#ns:PresetShown("cons") == 0 and #ns:PresetShown("food") == 4, "Casual: solo comidas")
+print(ok_all and "PRESETS OK" or "PRESETS FAILED")
