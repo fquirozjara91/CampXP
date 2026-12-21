@@ -22,7 +22,7 @@ local MONGOOSE, FIREWATER, GRIZZLY, PHALANX, BRUTE = 13452, 12820, 250351, 25032
 local HOLY, NATURE, GARCANE, SHADOW = 21546, 250343, 13454, 9264
 -- Los pergaminos no van: Mongoose y Grizzly los anulan. Juju Power (+30) supera a Grizzly (+25)
 -- y Ground Scorpok Assay (+25 Agi) se acumula con todo
-local SCORPOK, JUJU_POWER = 8412, 12451
+local SCORPOK, JUJU_POWER, GSTRENGTH = 8412, 12451, 9206 -- 9206 = Elixir of Greater Strength
 local TITANS, WISDOM, SUPREME = 13510, 13511, 13512
 local INSTANT6 = 8928
 
@@ -59,9 +59,11 @@ ns.PRESETS = {
     },
     DRUID = {
         { key = "resto", name = L["Restoration"], items = HEALER },
-        { key = "bear", name = L["Bear (tank)"], items = TANK },
+        { key = "bear", name = L["Bear (tank)"],
+          items = { F(TURTLE_STEW), C(PHALANX, 2), C(MONGOOSE, 2), C(GSTRENGTH, 2), C(TITANS, 3) } },
         { key = "cat", name = L["Cat"],
-          items = { F(FLANK), C(MONGOOSE, 2), C(FIREWATER, 2), C(TITANS, 3) } },
+          items = { F(FLANK), C(MONGOOSE, 2), C(GSTRENGTH, 2), C(FIREWATER, 2), C(PHALANX, 2),
+                    C(GMAGEBLOOD, 3), C(TITANS, 3) } },
         { key = "balance", name = L["Balance"], items = CASTER(NATURE) },
     },
     PRIEST = {
