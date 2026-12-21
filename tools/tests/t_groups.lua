@@ -1,0 +1,34 @@
+-- Grupos que no se acumulan (guía de consumibles de Icy Veins + wowhead.com/forever)
+local ok_all = true
+local function check(c, msg) if not c then ok_all = false; print("FAIL: " .. msg) else print("ok  " .. msg) end end
+local G = ns.CONS_BY_ITEM
+
+-- Blasted Lands: uno a la vez
+local b = G[8412]
+check(b and b.key == "blasted", "Scorpok en el grupo blasted")
+for _, id in ipairs({ 8410, 8423, 8424, 8411 }) do check(G[id] == b, "Blasted Lands " .. id .. " en el mismo grupo") end
+-- Zanza: una a la vez, aparte de Blasted Lands
+check(G[20079] and G[20079].key == "zanza" and G[20080] == G[20079] and G[20081] == G[20079], "Zanza 20079/20080/20081 juntos")
+check(G[20079] ~= b, "Zanza separado de Blasted Lands")
+-- Rumsey Rum: rangos juntos
+check(G[20709] and G[20709].key == "rumsey" and G[21114] == G[20709] and G[21151] == G[20709], "Rumsey Light/Dark/Black Label juntos")
+-- lo que la guía dice que sí se acumula: grupos distintos
+check(G[13452] ~= G[12451], "Mongoose + Juju Power se acumulan")
+check(G[12460] ~= G[12451], "Juju Might + Juju Power se acumulan")
+check(G[9206] == G[12451], "Greater Strength y Juju Power no se acumulan")
+check(G[246948] == G[12460], "Distilled Firewater y Juju Might no se acumulan")
+-- Bear Bruscitti
+local f = ns.FOOD_DB[250070]
+check(f and f.wf and f.keys[1] == "Str" and f.xp == 5, "Bear Bruscitti en FOOD_DB")
+-- ningún ítem en dos grupos, ninguna clave repetida
+local seen, keys, dup = {}, {}, nil
+for _, c in ipairs(ns.CONS_DB) do
+    if keys[c.key] then dup = "clave " .. c.key end
+    keys[c.key] = true
+    for _, id in ipairs(c.items) do
+        if seen[id] then dup = "ítem " .. id end
+        seen[id] = true
+    end
+end
+check(dup == nil, "sin duplicados en CONS_DB" .. (dup and (": " .. dup) or ""))
+print(ok_all and "GROUPS OK" or "GROUPS FAILED")

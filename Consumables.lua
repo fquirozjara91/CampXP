@@ -42,7 +42,7 @@ ns.CONS_DB = {
 
     ------------------------------------------------------------------ Elixires de Classic
     { key = "giants", label = L["Strength (elixir)"],
-      items = { 9206, 12451 } },                 -- Elixir of Giants, Juju Power (no se acumulan)
+      items = { 9206, 12451 } },                 -- Elixir of Greater Strength (Forever; "Elixir of Giants" en Classic), Juju Power (no se acumulan, guía Icy Veins)
     { key = "agi2", label = L["Agility (elixir)"],
       items = { 9187, 13452,                     -- Greater Agility, Mongoose (no se acumulan)
                 250328 } },                      -- Forever: Elixir of Cunning (Agi + Int), "en vez de Mongoose" (guía; sin probar)
@@ -77,12 +77,15 @@ ns.CONS_DB = {
                 274273, 274274, 274275, 274276 } }, -- Forever: Natural Accuracy / Aggression / Precision / Swiftness
 
     ------------------------------------------------------------------ Blasted Lands y Zanza (se acumulan con elixires)
-    { key = "scorpok", items = { 8412 } },       -- Ground Scorpok Assay (Agi)
-    { key = "roids", items = { 8410 } },         -- R.O.I.D.S. (Str)
-    { key = "cortex", items = { 8423 } },        -- Cerebral Cortex Compound (Int)
-    { key = "gizzard", items = { 8424 } },       -- Gizzard Gum (Spi)
-    { key = "lung", items = { 8411 } },          -- Lung Juice Cocktail (Sta)
-    { key = "zanza", items = { 20079 } },        -- Spirit of Zanza
+    -- Blasted Lands: uno a la vez, el segundo reemplaza al primero (guía de guerrero de Icy Veins
+    -- para Forever y gamingcy; sin probar en el juego). Hechizos: Scorpok 10669, R.O.I.D.S. 10667,
+    -- Cortex 10692, Gizzard 10693, Lung Juice 10668 (wowhead.com/forever)
+    { key = "blasted", label = L["Blasted Lands"],
+      items = { 8412, 8410, 8423, 8424, 8411 } }, -- Ground Scorpok Assay, R.O.I.D.S., Cerebral Cortex Compound, Gizzard Gum, Lung Juice Cocktail
+    -- Zanza: "Only one type of Zanza potion may be active" (tooltip en wowhead.com/forever).
+    -- En Classic tampoco se acumulan con Blasted Lands (buff-cap); sin confirmar en Forever: aparte
+    { key = "zanza", label = L["Zanza"],
+      items = { 20079, 20080, 20081 } },         -- Spirit / Sheen / Swiftness of Zanza
 
     ------------------------------------------------------------------ WoW Forever
     { key = "mageblood", confirmed = true, label = L["Mana regeneration"],
@@ -100,6 +103,11 @@ ns.CONS_DB = {
     { key = "minorarc", items = { 247754 } },    -- Minor Arcane Elixir
     -- Familiares (Intelecto): un familiar a la vez (se asume; sin probar juntos)
     { key = "familiar", confirmed = true, items = { 275069, 277483, 277493 } }, -- Scroll of Rat / Frog / Cat Familiar
+    -- Rumsey Rum (Aguante, 15 min): rangos de la misma bebida, cada uno con su aura
+    -- (Light 25037 +5, Dark 25722 +10, Black Label 25804 +15; wowhead.com/forever). Se acumulan con
+    -- el Well Fed (guía Icy Veins); que se reemplacen entre sí se asume (sin probar)
+    { key = "rumsey", label = L["Rumsey Rum"],
+      items = { 20709, 21114, 21151 } },         -- Rumsey Rum Light, Dark, Black Label
 
     ------------------------------------------------------------------ Descubiertos en el juego
     -- (generado por tools/import_discoveries.py: no editar a mano dentro del bloque)

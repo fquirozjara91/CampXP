@@ -27,6 +27,7 @@ ns.FOOD_DB = {
     -- comidas de raid (Classic; el tooltip del juego manda si difiere)
     [21023] = { wf = true, keys = { "Sta" } },         -- Dirge's Kickin' Chimaerok Chops
     [20452] = { wf = true, keys = { "Str" } },         -- Smoked Desert Dumplings
+    [250070] = { xp = 5, wf = true, keys = { "Str" } }, -- Bear Bruscitti (Forever: +20 Str 15 min, +5% XP; wowhead.com/forever)
     [13931] = { wf = true, keys = { "MP5" } },         -- Nightfin Soup
     [13928] = { wf = true, keys = { "Agi" } },         -- Grilled Squid
     [18254] = { wf = true, keys = { "Int" } },         -- Runn Tum Tuber Surprise

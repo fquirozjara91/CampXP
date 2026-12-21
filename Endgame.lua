@@ -335,13 +335,19 @@ function ns.WeaponEnchants()
         local has, expMs, _, enchantId = r[i * 4 + 1], r[i * 4 + 2], r[i * 4 + 3], r[i * 4 + 4]
         local slot = SLOT_NAMES[i + 1]
         local tips = TooltipEnchants(SLOT_IDS[i + 1])
+        if issecret(has) or issecret(expMs) or issecret(enchantId) then has = nil end
         if tips and #tips > 0 then
+            -- la API informa un solo encantamiento por arma: con una línea es esa; con varias
+            -- (piedra + Windfury) es la única cuyo tiempo coincide con el de la API (margen 60 s)
+            local apiRem = has and (expMs or 0) / 1000
+            local owner, matches = nil, 0
             for _, tl in ipairs(tips) do
                 local e = { slot = slot, text = tl.text, rem = tl.rem, key = slot .. ":" .. tl.text }
-                -- con una sola línea, el tiempo exacto y el ID vienen de la API
-                if #tips == 1 and has then e.rem = (expMs or 0) / 1000; e.enchant = enchantId end
+                if apiRem and math.abs(tl.rem - apiRem) <= 60 then owner = e; matches = matches + 1 end
                 list[#list + 1] = e
             end
+            if #tips == 1 and has then owner, matches = list[#list], 1 end
+            if owner and matches == 1 then owner.rem = apiRem; owner.enchant = enchantId end
         elseif has then
             list[#list + 1] = { slot = slot, rem = (expMs or 0) / 1000, enchant = enchantId,
                                 key = slot .. ":#" .. tostring(enchantId) }
@@ -1288,8 +1294,9 @@ local function ObserveWeapon(self, id, e, dur)
     local link = self.db.consLinks[id]
     if link and link.manual then return end -- elegido a mano: no se toca
     if reg and reg.enchant then
-        -- registro con solo el ID: se aprende en silencio el texto del arma (si el ID coincide)
-        if e.text and (not e.enchant or e.enchant == reg.enchant) then
+        -- registro con solo el ID: se aprende en silencio el texto del arma, solo si la API confirma
+        -- el ID en esa línea (con Windfury en la misma arma, sin ID podría ser la otra línea)
+        if e.text and e.enchant == reg.enchant then
             self.db.consLinks[id] = { wtext = e.text, enchant = reg.enchant, exact = true, weapon = true, conf = true }
         end
         return
