@@ -18,42 +18,46 @@ local ADDON, ns = ...
 local L = ns.L
 
 ns.CONS_DB = {
-    ------------------------------------------------------------------ Scrolls
-    -- Scroll + elixir menor del mismo buff: no se acumulan (Fuerza: confirmado)
+    ------------------------------------------------------------------ Una estadística
+    -- Regla de Forever (FAQ de consumibles de Icy Veins): la misma estadística de dos consumibles
+    -- que no son de clase (elixir, Juju, pergamino) no se acumula, queda la mayor; y los pergaminos
+    -- ya no se acumulan con los elixires. Un buff de clase de la misma estadística también la anula.
+    -- Excepciones que sí se acumulan con todo: comida, Blasted Lands y alcohol.
+    -- Los elixires combinados (Grizzly, Mongoose, Owl...) van aparte: su otra parte (crítico) sí suma.
     { key = "str", label = L["Strength"], confirmed = true,
       items = { 954, 2289, 4426, 10310,          -- Scroll of Strength I-IV
-                2454, 3391 } },                  -- Elixir of Lion's Strength, Ogre's Strength
+                2454, 3391,                      -- Elixir of Lion's Strength, Ogre's Strength
+                9206, 12451 } },                 -- Elixir of Greater Strength (+25; "Elixir of Giants" en Classic), Juju Power (+30)
     { key = "agi", confirmed = true, label = L["Agility"],
       items = { 3012, 1477, 4425, 10309,         -- Scroll of Agility I-IV
-                2457, 3390, 8949 } },            -- Elixir of Minor / Lesser / Agility
+                2457, 3390, 8949,                -- Elixir of Minor / Lesser / Agility
+                9187 } },                        -- Elixir of Greater Agility (+25)
     -- Scroll de Intelecto ↔ Arcane Intellect: confirmado (el mago no pudo poner uno menor)
     { key = "int", label = L["Intellect"], confirmed = true,
       items = { 955, 2290, 4419, 10308,          -- Scroll of Intellect I-IV
-                3383 },                          -- Elixir of Wisdom
+                3383,                            -- Elixir of Wisdom
+                9179 },                          -- Elixir of Greater Intellect (+25)
       covers = { 1459, 1460, 1461, 10156, 10157, 23028 } }, -- Arcane Intellect 1-5, Arcane Brilliance
     { key = "sta", confirmed = true, label = L["Stamina"],
       items = { 1180, 1711, 4422, 10307 },       -- Scroll of Stamina I-IV
       covers = { 1243, 1244, 1245, 2791, 10937, 10938, 21562, 21564 } }, -- PW: Fortitude 1-6, Prayer of Fortitude
     { key = "spi", confirmed = true, label = L["Spirit"],
-      items = { 1181, 1712, 4424, 10306 },       -- Scroll of Spirit I-IV
+      items = { 1181, 1712, 4424, 10306,         -- Scroll of Spirit I-IV
+                250347 },                        -- Forever: Elixir of Greater Spirit (+18)
       covers = { 14752, 14818, 14819, 27841, 27681 } }, -- Divine Spirit 1-4, Prayer of Spirit
-    { key = "prot", confirmed = true, label = L["Armor (scroll)"],
-      items = { 3013, 1478, 4421, 10305 } },     -- Scroll of Protection I-IV
+    { key = "prot", confirmed = true, label = L["Armor"],
+      items = { 3013, 1478, 4421, 10305,         -- Scroll of Protection I-IV (IV: +240)
+                5997, 3389, 8951, 13445 } },     -- Elixir of Minor Defense, –, Defense (+250), Greater Defense (+450; nombres de Forever)
 
     ------------------------------------------------------------------ Elixires de Classic
-    { key = "giants", label = L["Strength (elixir)"],
-      items = { 9206, 12451 } },                 -- Elixir of Greater Strength (Forever; "Elixir of Giants" en Classic), Juju Power (no se acumulan, guía Icy Veins)
     { key = "agi2", label = L["Agility (elixir)"],
-      items = { 9187, 13452,                     -- Greater Agility, Mongoose (no se acumulan)
+      items = { 13452,                           -- Mongoose (Agi + crit)
                 250328 } },                      -- Forever: Elixir of Cunning (Agi + Int), "en vez de Mongoose" (guía; sin probar)
-    { key = "int2", confirmed = true, items = { 9179 } }, -- Elixir of Greater Intellect
     { key = "sages", items = { 13447 } },        -- Elixir of the Sages (Int + Spi)
     { key = "brute", items = { 13453 } },        -- Elixir of Brute Force (Str + Sta)
     { key = "ap", confirmed = true, label = L["Attack power"],
       items = { 12460, 12820,                    -- Juju Might, Winterfall Firewater (no se acumulan)
                 246948 } },                      -- Forever: Distilled Firewater (alquimia; mismo efecto que Winterfall)
-    { key = "def", confirmed = true, label = L["Armor (elixir)"],
-      items = { 5997, 3389, 8951, 13445 } },     -- Elixir of Minor / – / Greater / Superior Defense
     -- Forever no tiene elixir de Aguante: los de Fortitude suben la salud máxima. Rangos de la
     -- misma línea se reemplazan entre sí (comprobado con los Mageblood)
     { key = "hp", confirmed = true, label = L["Max health"],
@@ -62,7 +66,8 @@ ns.CONS_DB = {
     -- Troll's Blood (salud cada 5 s): rangos de la misma línea, como los Mageblood (se asume que se reemplazan)
     { key = "regen", confirmed = true, items = { 3382, 3388, 3826, 20004 } }, -- Minor, Strong, Mighty, Major Troll's Blood
     { key = "sp", confirmed = true, label = L["Spell power"],
-      items = { 9155, 13454 } },                 -- Arcane Elixir, Greater Arcane Elixir
+      items = { 9155, 13454,                     -- Arcane Elixir, Greater Arcane Elixir
+                247754 } },                      -- Forever: Minor Arcane Elixir (+5)
     { key = "shadow", items = { 9264 } },        -- Elixir of Shadow Power
     { key = "fire", label = L["Fire power"],
       items = { 6373 } },                        -- Elixir of Fire Power
@@ -95,19 +100,19 @@ ns.CONS_DB = {
     { key = "owl", confirmed = true, items = { 250337 } },         -- Elixir of the Owl (Int + crit)
     { key = "whale", items = { 250348 } },       -- Elixir of the Whale (Spi + crit)
     { key = "sagesF", items = { 250338 } },      -- Elixir of Sages (Spi + crit)
-    { key = "gspirit", items = { 250347 } },     -- Elixir of Greater Spirit
     { key = "phalanx", items = { 250329 } },     -- Elixir of the Phalanx (salud + armadura)
     { key = "wicked", items = { 250336 } },      -- Elixir of Wicked Regeneration
     { key = "cleric", items = { 250333 } },      -- Greater Cleric's Elixir (sanación)
     { key = "nature", items = { 250343 } },      -- Elixir of Nature Power
-    { key = "minorarc", items = { 247754 } },    -- Minor Arcane Elixir
     -- Familiares (Intelecto): un familiar a la vez (se asume; sin probar juntos)
     { key = "familiar", confirmed = true, items = { 275069, 277483, 277493 } }, -- Scroll of Rat / Frog / Cat Familiar
-    -- Rumsey Rum (Aguante, 15 min): rangos de la misma bebida, cada uno con su aura
-    -- (Light 25037 +5, Dark 25722 +10, Black Label 25804 +15; wowhead.com/forever). Se acumulan con
-    -- el Well Fed (guía Icy Veins); que se reemplacen entre sí se asume (sin probar)
-    { key = "rumsey", label = L["Rumsey Rum"],
-      items = { 20709, 21114, 21151 } },         -- Rumsey Rum Light, Dark, Black Label
+    -- Alcohol con estadística (15 min): se acumula con la comida y con todo lo demás (FAQ Icy Veins).
+    -- Entre alcoholes de la misma estadística se asume que queda uno (sin probar). Auras: Light 25037 +5,
+    -- Dark 25722 +10, Black Label 25804 +15, Gordok 22789 +10 Sta; Kreeg's 22790 +25 Spi (wowhead.com/forever)
+    { key = "rumsey", label = L["Alcohol (Stamina)"],
+      items = { 20709, 21114, 21151,             -- Rumsey Rum Light, Dark, Black Label
+                18269 } },                       -- Gordok Green Grog
+    { key = "kreeg", items = { 18284 } },        -- Kreeg's Stout Beatdown (Espíritu)
 
     ------------------------------------------------------------------ Descubiertos en el juego
     -- (generado por tools/import_discoveries.py: no editar a mano dentro del bloque)

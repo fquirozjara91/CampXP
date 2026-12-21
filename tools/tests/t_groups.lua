@@ -10,8 +10,19 @@ for _, id in ipairs({ 8410, 8423, 8424, 8411 }) do check(G[id] == b, "Blasted La
 -- Zanza: una a la vez, aparte de Blasted Lands
 check(G[20079] and G[20079].key == "zanza" and G[20080] == G[20079] and G[20081] == G[20079], "Zanza 20079/20080/20081 juntos")
 check(G[20079] ~= b, "Zanza separado de Blasted Lands")
--- Rumsey Rum: rangos juntos
-check(G[20709] and G[20709].key == "rumsey" and G[21114] == G[20709] and G[21151] == G[20709], "Rumsey Light/Dark/Black Label juntos")
+-- Alcohol de Aguante: rangos de Rumsey + Gordok juntos; Kreeg's (Espíritu) aparte
+check(G[20709] and G[20709].key == "rumsey" and G[21114] == G[20709] and G[21151] == G[20709] and G[18269] == G[20709], "Rumsey + Gordok juntos")
+check(G[18284] and G[18284] ~= G[20709], "Kreeg's aparte")
+-- regla de Forever: misma estadística (elixir, Juju, pergamino) no se acumula
+check(G[10310] == G[9206] and G[10310] == G[12451], "Scroll of Strength IV + Greater Strength + Juju Power juntos")
+check(G[10309] == G[9187], "Scroll of Agility IV + Greater Agility juntos")
+check(G[10308] == G[9179] and G[9179].coverSet[10157], "Greater Intellect con pergaminos y cubierto por Arcane Intellect")
+check(G[10306] == G[250347] and G[250347].coverSet[27841], "Greater Spirit con pergaminos y cubierto por Divine Spirit")
+check(G[10305] == G[13445], "Scroll of Protection IV + Greater Defense juntos")
+check(G[247754] == G[13454], "Minor Arcane + Greater Arcane juntos")
+-- combinados aparte: su crítico sí suma
+check(G[250351] ~= G[12451] and G[13452] ~= G[9187], "Grizzly y Mongoose aparte")
+check(ns.FOOD_DB[13932].keys[1] == "AP" and ns.FOOD_DB[250072].keys[1] == "Agi", "Salmon (AP) y Swiftstrike (Agi)")
 -- lo que la guía dice que sí se acumula: grupos distintos
 check(G[13452] ~= G[12451], "Mongoose + Juju Power se acumulan")
 check(G[12460] ~= G[12451], "Juju Might + Juju Power se acumulan")

@@ -28,6 +28,8 @@ ns.FOOD_DB = {
     -- comidas de raid (Classic; el tooltip del juego manda si difiere)
     [21023] = { wf = true, keys = { "Sta" } },         -- Dirge's Kickin' Chimaerok Chops
     [20452] = { wf = true, keys = { "Str" } },         -- Smoked Desert Dumplings
+    [13932] = { xp = 5, wf = true, keys = { "AP" } },  -- Poached Sunscale Salmon (Forever: +40 AP; wowhead.com/forever)
+    [250072] = { xp = 5, wf = true, keys = { "Agi" } }, -- Swiftstrike Steak (Forever: +20 Agi; wowhead.com/forever)
     [250070] = { xp = 5, wf = true, keys = { "Str" } }, -- Bear Bruscitti (Forever: +20 Str 15 min, +5% XP; wowhead.com/forever)
     [13931] = { wf = true, keys = { "MP5" } },         -- Nightfin Soup
     [13928] = { wf = true, keys = { "Agi" } },         -- Grilled Squid
