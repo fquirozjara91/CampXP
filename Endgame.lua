@@ -961,17 +961,32 @@ end
 
 -- Buff de otro jugador que cubre lo mismo (Arcane Intellect ↔ scroll de Intelecto):
 -- no se acumulan, así que usar el consumible no sirve > cuenta como cubierto, sin aviso.
+local function ClassCover(self, cat)
+    local names = ns.CatCoverNames(cat)
+    for spellId, a in pairs(self.auras) do
+        if cat.coverSet[spellId] or (a.name and names[a.name]) then return a end
+    end
+end
+
+-- Elixires de dos estadísticas: hacen falta todos los buffs de clase; devuelve el que vence primero
+local function ClassCoverAll(self, keys)
+    local first, firstExp
+    for _, key in ipairs(keys) do
+        local a = ClassCover(self, ns.CONS_BY_KEY[key])
+        if not a then return nil end
+        local exp = (a.expirationTime and a.expirationTime > 0) and a.expirationTime or math.huge
+        if not first or exp < firstExp then first, firstExp = a, exp end
+    end
+    return first
+end
+
 local function CoveredByOther(self, t)
     if t.weapon then return nil end
     -- registro: buffs de clase de la misma categoría (Arcane Intellect ↔ scroll de Intelecto),
     -- tuyos o de otro (si eres mago, tu propio Arcane Intellect también lo cubre)
     local cat = t.cat and ns.CONS_BY_KEY[t.cat]
-    if cat and cat.covers then
-        local names = ns.CatCoverNames(cat)
-        for spellId, a in pairs(self.auras) do
-            if cat.coverSet[spellId] or (a.name and names[a.name]) then return a end
-        end
-    end
+    local cover = cat and ((cat.covers and ClassCover(self, cat)) or (cat.coversAll and ClassCoverAll(self, cat.coversAll)))
+    if cover then return cover end
     -- el mismo buff puesto por otro (p. ej. te usaron un pergamino): mismo nombre exacto.
     -- No se compara por estadística: Blessing of Might (+AP) sí se acumula con Firewater (+AP)
     for _, a in pairs(self.auras) do

@@ -4,6 +4,7 @@
 --   items     = IDs de ítems del grupo
 --   covers    = IDs de buffs de clase que ocupan el mismo lugar (todos los rangos):
 --               si los tienes, usar el consumible no sirve > no se avisa
+--   coversAll = claves de otros grupos: queda cubierto solo si TODOS tienen su buff de clase
 --   confirmed = probado en WoW Forever (el resto viene de guías de Classic)
 --   label     = nombre del grupo (si falta, se usa el nombre del ítem que tengas)
 --   auras     = IDs del buff que deja (cuando no es el mismo que el hechizo "Usar")
@@ -55,7 +56,9 @@ ns.CONS_DB = {
     { key = "agi2", label = L["Agility (elixir)"],
       items = { 13452,                           -- Mongoose (Agi + crit)
                 250328 } },                      -- Forever: Elixir of Cunning (Agi + Int), "en vez de Mongoose" (guía; sin probar)
-    { key = "sages", items = { 13447 } },        -- Elixir of the Sages (Int + Spi)
+    -- Elixir of the Sages (+18 Int y +18 Spi, hechizo 17535, wowhead.com/forever): Arcane Intellect y
+    -- Divine Spirit lo anulan (guía de sacerdote de Icy Veins); con uno solo, la otra mitad aún suma
+    { key = "sages", items = { 13447 }, coversAll = { "int", "spi" } },
     { key = "brute", items = { 13453 } },        -- Elixir of Brute Force (Str + Sta)
     { key = "ap", confirmed = true, label = L["Attack power"],
       items = { 12460, 12820,                    -- Juju Might, Winterfall Firewater (no se acumulan)
