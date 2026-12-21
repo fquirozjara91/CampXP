@@ -52,7 +52,7 @@ ns.CONS_DB = {
     { key = "ap", confirmed = true, label = L["Attack power"],
       items = { 12460, 12820,                    -- Juju Might, Winterfall Firewater (no se acumulan)
                 246948 } },                      -- Forever: Distilled Firewater (alquimia; mismo efecto que Winterfall)
-    { key = "def", label = L["Armor (elixir)"],
+    { key = "def", confirmed = true, label = L["Armor (elixir)"],
       items = { 5997, 3389, 8951, 13445 } },     -- Elixir of Minor / – / Greater / Superior Defense
     -- Forever no tiene elixir de Aguante: los de Fortitude suben la salud máxima. Rangos de la
     -- misma línea se reemplazan entre sí (comprobado con los Mageblood)
@@ -92,7 +92,7 @@ ns.CONS_DB = {
       items = { 250339, 250340, 20007, 250341 } }, -- Minor, Lesser Mageblood, Mageblood, Greater Mageblood
     { key = "ferocity", items = { 250350 } },    -- Elixir of Ferocity (Str + Agi)
     { key = "grizzly", confirmed = true, items = { 250351 } },     -- Elixir of the Grizzly (Str + crit)
-    { key = "owl", items = { 250337 } },         -- Elixir of the Owl (Int + crit)
+    { key = "owl", confirmed = true, items = { 250337 } },         -- Elixir of the Owl (Int + crit)
     { key = "whale", items = { 250348 } },       -- Elixir of the Whale (Spi + crit)
     { key = "sagesF", items = { 250338 } },      -- Elixir of Sages (Spi + crit)
     { key = "gspirit", items = { 250347 } },     -- Elixir of Greater Spirit
@@ -122,6 +122,8 @@ ns.CONS_DB = {
 --   enchant = ID del encantamiento temporal (vale en cualquier idioma)
 -- Lo que no está aquí se aprende al usarlo: "probable" y confirmado tras 3 aplicaciones iguales.
 ns.WEAPON_DB = {
+    [2862]  = { text = "Sharpened +2", enchant = 40 },            -- Rough Sharpening Stone (probado)
+    [2871]  = { text = "Sharpened +4", enchant = 14 },            -- Coarse Sharpening Stone (probado)
     [7964]  = { text = "Sharpened +6", enchant = 483 },           -- Solid Sharpening Stone (probado)
     [7965]  = { text = "Weighted +6" },                           -- Solid Weightstone (probado)
     [12404] = { text = "Sharpened +8" },                          -- Dense Sharpening Stone (probado)
