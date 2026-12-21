@@ -34,6 +34,8 @@ ns.FOOD_DB = {
     [13932] = { xp = 5, wf = true, keys = { "AP" } },  -- Poached Sunscale Salmon (Forever: +40 AP; wowhead.com/forever)
     [250072] = { xp = 5, wf = true, keys = { "Agi" } }, -- Swiftstrike Steak (Forever: +20 Agi; wowhead.com/forever)
     [250070] = { xp = 5, wf = true, keys = { "Str" } }, -- Bear Bruscitti (Forever: +20 Str 15 min, +5% XP; wowhead.com/forever)
+    [250066] = { xp = 5, wf = true, keys = { "Int" } }, -- Soaring Pamplona (Forever: +20 Int; wowhead.com/forever)
+    [250067] = { xp = 5, wf = true, keys = { "Int" } }, -- Bat Hachee (Forever: +20 Int; wowhead.com/forever)
     [250081] = { xp = 5, wf = true, keys = { "Sta" } }, -- Clam Linguine (Forever: +20 Sta; wowhead.com/forever)
     [13931] = { xp = 5, wf = true, keys = { "SP" } },  -- Nightfin Soup (Forever: +22 daño de hechizos, no MP5; wowhead.com/forever)
     [13928] = { xp = 5, wf = true, keys = { "Crit" } }, -- Grilled Squid (Forever: +1% crit, no Agi; wowhead.com/forever)

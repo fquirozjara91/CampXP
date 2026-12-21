@@ -164,6 +164,10 @@ ns.WEAPON_DB = {
     [20750] = { text = "Wizard Oil", enchant = 2627 },             -- (probado)
     [20749] = { text = "Brilliant Wizard Oil", enchant = 2628 },
     [20748] = { text = "Brilliant Mana Oil", enchant = 2629 },
+    -- aceites de alquimia (IDs y nombres en wowhead.com/forever, hechizos 3594 y 3595; texto sin probar en el
+    -- juego). Van aquí para que Frost Oil no se confunda con la imbuición Frostbrand del chamán
+    [3824]  = { text = "Shadow Oil", enchant = 25 },
+    [3829]  = { text = "Frost Oil", enchant = 26 },
     -- venenos de pícaro: la línea del arma es el nombre del veneno (Wowhead)
     [3776]  = { text = "Crippling Poison II", enchant = 603 },
     [8926]  = { text = "Instant Poison IV" },

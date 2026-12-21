@@ -67,4 +67,12 @@ ns.db.consLinks[18262] = nil
 local r = ns:WeaponSlotRemaining(18262)
 check(r.main == 1750, "WeaponSlotRemaining encuentra la piedra por ID")
 
+-- chamán: imbuición propia + aceite en la misma arma (guía de Mejora)
+ns.db.consLinks = {}
+LINES[16] = { "Frostbrand 4 (29 min)", "Shadow Oil (12 min)" }
+API[16] = { has = true, ms = 1750 * 1000, id = 2 }
+check(ns:WeaponSlotRemaining(3824).main == 720, "Shadow Oil junto a la imbuición")
+check(ns:WeaponSlotRemaining(3829).main == 0, "Frostbrand no cuenta como Frost Oil")
+LINES[16] = { "Windfury 4 (29 min)", "Lesser Mana Oil (12 min)" }
+check(ns:WeaponSlotRemaining(20747).main == 720 and ns:WeaponSlotRemaining(3824).main == 0, "Lesser Mana Oil junto a Windfury")
 print(ok_all and "WINDFURY OK" or "WINDFURY FAILED")

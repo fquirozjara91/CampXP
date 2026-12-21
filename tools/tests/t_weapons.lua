@@ -35,8 +35,8 @@ check(ns.db.consLinks[18262] == nil, "ID distinto no se aprende")
 obs(ns, 12643, { slot = "main", text = "Weighted +8", rem = 1800, enchant = 1703 }, 1800)
 check(ns.db.consLinks[12643] == nil, "registro con texto no aprende")
 -- ítem fuera del registro: sigue el flujo probable
-obs(ns, 3829, { slot = "main", text = "Frost Oil", rem = 1800, enchant = 26 }, 1800)
-check(ns.db.consLinks[3829] and ns.db.consLinks[3829].obs and ns:WeaponLinkState(3829) == "probable", "fuera de registro: probable")
+obs(ns, 999001, { slot = "main", text = "Test Oil", rem = 1800, enchant = 9026 }, 1800)
+check(ns.db.consLinks[999001] and ns.db.consLinks[999001].obs and ns:WeaponLinkState(999001) == "probable", "fuera de registro: probable")
 
 -- 4) ItemLink combinado
 obs(ns, 18262, { slot = "main", text = "Sharpened (Critical)", rem = 1800, enchant = 2506 }, 1800)

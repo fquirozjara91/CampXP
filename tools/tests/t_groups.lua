@@ -66,6 +66,7 @@ check(ns.FOOD_DB[13928].keys[1] == "Crit" and ns.FOOD_DB[13935].keys[1] == "SP"
 local FD = ns.FOOD_DB
 check(FD[250081].keys[1] == "Sta" and FD[13931].keys[1] == "SP" and FD[18045].keys[1] == "Agi" and #FD[18045].keys == 1
       and FD[20452].xp == 5 and FD[18254].xp == 5, "Clam Linguine, Nightfin, Wolf Steak, Dumplings, Runn Tum")
+check(FD[250066].keys[1] == "Int" and FD[250067].keys[1] == "Int", "Soaring Pamplona y Bat Hachee (Int)")
 -- presets: ningún ítem queda anulado por otro de la misma lista
 local COMBINED = { [13452] = 17538, [250328] = 1250918, [250337] = 1250940, [250351] = 1250986, [250329] = 1250920,
                    [250338] = 1250941, [250348] = 1250981, [13453] = 17537 }
