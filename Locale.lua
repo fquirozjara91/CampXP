@@ -428,6 +428,7 @@ UI.esES = {
     ["Blasted Lands"] = "Tierras Devastadas",
     ["Zanza"] = "Zanza",
     ["Alcohol (Stamina)"] = "Alcohol (Aguante)",
+    ["CampXP: stacks with Well Fed"] = "CampXP: se acumula con Bien alimentado",
     ["Strength"] = "Fuerza",
     ["Agility"] = "Agilidad",
     ["Intellect"] = "Intelecto",

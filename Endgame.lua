@@ -611,7 +611,8 @@ function ns:GetBagConsumables()
     local list = {}
     self.consPending = false
     for id, count in pairs(ns.GetBagSnapshot()) do
-        local ok = ns.IsConsumableItem(id)
+        local cat = ns.CONS_BY_ITEM and ns.CONS_BY_ITEM[id]
+        local ok = not (cat and cat.food) and ns.IsConsumableItem(id) -- comida del registro: grilla de comida
         if ok == nil then self.consPending = true end
         if ok then
             local _, weapon = self:ConsumableKey(id)
@@ -718,7 +719,9 @@ function ns:AutoTrackBag()
     eg.ignored = eg.ignored or {}
     local snap = ns.GetBagSnapshot()
     for id in pairs(snap) do
-        if not eg.ignored[id] and not self:TrackedFor(id) and ns.IsConsumableItem(id) then
+        -- opcionales del registro (p. ej. Dragonbreath Chili): solo si el jugador los marca
+        local cat = ns.CONS_BY_ITEM and ns.CONS_BY_ITEM[id]
+        if not eg.ignored[id] and not (cat and cat.optional) and not self:TrackedFor(id) and ns.IsConsumableItem(id) then
             self:AddTrack(id, "auto", true)
         end
     end

@@ -42,4 +42,21 @@ for _, c in ipairs(ns.CONS_DB) do
     end
 end
 check(dup == nil, "sin duplicados en CONS_DB" .. (dup and (": " .. dup) or ""))
+-- Dragonbreath Chili: opcional, no se vigila solo desde las bolsas
+check(G[12217] and G[12217].optional, "Dragonbreath Chili opcional")
+ns.cdb = { endgame = { auto = true, tracked = {} } }
+ns.GetBagSnapshot = function() return { [12217] = 5, [12451] = 2 } end
+ns.IsConsumableItem = function() return true end
+local added = {}
+ns.AddTrack = function(_, id) added[id] = true end
+ns:AutoTrackBag()
+check(added[12451] and not added[12217], "auto vigila Juju Power pero no el chili")
+-- el chili es comida: no aparece en la grilla de consumibles
+ns.ConsumableKey = function() return "k", false end
+ns.IsTrackedItem = function() return false end
+ns.ItemBuffReady = function() return true end
+ns.PresetItems = function() return {} end
+local ids = {}
+for _, f in ipairs(ns:GetBagConsumables()) do ids[f.id] = true end
+check(ids[12451] and not ids[12217], "grilla de consumibles sin el chili")
 print(ok_all and "GROUPS OK" or "GROUPS FAILED")

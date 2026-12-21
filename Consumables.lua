@@ -7,6 +7,8 @@
 --   confirmed = probado en WoW Forever (el resto viene de guías de Classic)
 --   label     = nombre del grupo (si falta, se usa el nombre del ítem que tengas)
 --   auras     = IDs del buff que deja (cuando no es el mismo que el hechizo "Usar")
+--   optional  = no se vigila solo: el jugador lo marca si lo quiere
+--   food      = es comida: va en la grilla de comida (con "Vigilar este buff" en su menú), no en la de consumibles
 --
 -- Fuentes: guías de consumibles por clase (Icy Veins, Method, Wowhead Classic),
 -- lista de consumibles de WoW Forever (Method) y pruebas en el juego.
@@ -113,6 +115,9 @@ ns.CONS_DB = {
       items = { 20709, 21114, 21151,             -- Rumsey Rum Light, Dark, Black Label
                 18269 } },                       -- Gordok Green Grog
     { key = "kreeg", items = { 18284 } },        -- Kreeg's Stout Beatdown (Espíritu)
+    -- Dragonbreath Chili: probabilidad de escupir fuego al golpear, 10 min (aura 15852, wowhead.com/forever).
+    -- No es Well Fed: se acumula con la comida (comer primero la comida). Opcional, en la grilla de comida
+    { key = "chili", optional = true, food = true, auras = { 15852 }, items = { 12217 } },
 
     ------------------------------------------------------------------ Descubiertos en el juego
     -- (generado por tools/import_discoveries.py: no editar a mano dentro del bloque)

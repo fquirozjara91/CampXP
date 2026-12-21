@@ -961,6 +961,14 @@ function Display:ShowFoodMenu(owner, id)
         root:CreateTitle("|cff99ccff" .. info .. "|r")
         root:CreateCheckbox(L["Favorite"], function() return ns:IsFavorite(id) end,
             function() ns:ToggleFavorite(id); Rebuild() end)
+        -- comida con buff propio que se acumula con el Well Fed (Dragonbreath Chili): se puede vigilar
+        local cat = ns.CONS_BY_ITEM and ns.CONS_BY_ITEM[id]
+        if cat and cat.food and ns:IsEndgame() then
+            root:CreateTitle("|cff99ccff" .. L["CampXP: stacks with Well Fed"] .. "|r")
+            root:CreateCheckbox(L["Track this buff"],
+                function() return ns:TrackedFor(id) ~= nil end,
+                function() ns:ToggleTrack(id); Rebuild() end)
+        end
         root:CreateDivider()
         root:CreateButton(L["Report a problem..."], function() Display:ShowReport(id) end)
     end)
