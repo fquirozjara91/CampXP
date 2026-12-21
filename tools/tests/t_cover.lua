@@ -36,4 +36,21 @@ sa, sp = run({ [27841] = DS })
 check(not sa.active and sp.coveredBy == "Divine Spirit", "solo Divine Spirit: cubre Greater Spirit, no Sages")
 sa = run({ [10157] = AI, [27841] = DS })
 check(sa.active and sa.coveredBy == "Divine Spirit" and sa.remaining == 1200, "los dos: Sages cubierto, hasta que venza el primero")
+-- elixires combinados que anulan a los simples (guía de tanque: Phalanx reemplaza salud y armadura)
+local function covered(key, item, spell, name)
+    ns.cdb.endgame.tracked = { ["db:" .. key] = { items = { [item] = true }, cat = key, label = key, spellName = "x" } }
+    ns.auras = { [spell] = { name = name, own = true, expirationTime = NOW + 3000 } }
+    local s = {}
+    ns:ComputeConsumables(s, NOW)
+    return s.list[1].coveredBy == name
+end
+check(covered("hp", 250335, 1250920, "Elixir of the Phalanx"), "Phalanx cubre Greater Fortitude")
+check(covered("prot", 13445, 1250920, "Elixir of the Phalanx"), "Phalanx cubre Greater Defense")
+check(covered("agi", 10309, 17538, "Elixir of the Mongoose"), "Mongoose cubre el pergamino de Agilidad")
+check(covered("int", 9179, 1250940, "Elixir of the Owl"), "Owl cubre Greater Intellect")
+check(covered("spi", 250347, 1250981, "Elixir of the Whale"), "Whale cubre Greater Spirit")
+check(covered("sta", 10307, 17537, "Elixir of Brute Force"), "Brute Force cubre el pergamino de Aguante")
+check(covered("str", 10310, 1250986, "Elixir of the Grizzly"), "Grizzly cubre el pergamino de Fuerza")
+check(not covered("str", 12451, 1250986, "Elixir of the Grizzly"), "Grizzly no cubre Juju Power (+30)")
+check(not covered("str", 10310, 17538, "Elixir of the Mongoose"), "Mongoose no cubre Fuerza")
 print(ok_all and "COVER OK" or "COVER FAILED")

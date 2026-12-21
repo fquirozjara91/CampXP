@@ -985,6 +985,10 @@ local function CoveredByOther(self, t)
     -- registro: buffs de clase de la misma categoría (Arcane Intellect ↔ scroll de Intelecto),
     -- tuyos o de otro (si eres mago, tu propio Arcane Intellect también lo cubre)
     local cat = t.cat and ns.CONS_BY_KEY[t.cat]
+    -- vigilas algo del grupo que supera al buff que lo cubre (Juju Power sobre Grizzly): aún sirve
+    if cat and cat.above then
+        for id in pairs(t.items) do if cat.above[id] then cat = nil break end end
+    end
     local cover = cat and ((cat.covers and ClassCover(self, cat)) or (cat.coversAll and ClassCoverAll(self, cat.coversAll)))
     if cover then return cover end
     -- el mismo buff puesto por otro (p. ej. te usaron un pergamino): mismo nombre exacto.
