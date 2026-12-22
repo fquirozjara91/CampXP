@@ -12,6 +12,7 @@ C_Item = setmetatable({ GetItemSpell = function(id) if ITEM_SPELLS[id] then retu
 issecretvalue = function() return false end
 NOW = 1000
 GetTime = function() return NOW end
+ITEM_SPELL_TRIGGER_ONUSE = "Use:"
 GetLocale = function() return "enUS" end
 TIMERS = {}
 C_Timer = { After = function(t, f) TIMERS[#TIMERS + 1] = f end, NewTicker = function() return {} end }

@@ -409,6 +409,8 @@ function Config:BuildGeneral(c)
     -- Comportamiento
     g.hBehav = Header(c, L["Behavior"])
     g.behav = {
+        Check(c, L["Food grid: show regular food and water (no stats or XP)"],
+            function() return ns.cdb.showPlainFood ~= false end, function(v) ns:SetShowPlainFood(v) end),
         Check(c, L["Confirm before eating food without XP"], function() return ns.cdb.confirmNoXP end, function(v) ns.cdb.confirmNoXP = v end),
         Check(c, L["Lock frames"], function() return ns.cdb.locked end, function(v) ns.cdb.locked = v end),
         Check(c, L["Hide minimap button"], function() return ns.cdb.minimap.hide end, function(v) ns.cdb.minimap.hide = v end),

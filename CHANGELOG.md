@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- New option: show or hide regular food and water (no stats or XP) in the food grid. Right-click the food icon or use the settings window.
+
 ## 1.5.1
 - Fixed: a weapon stone, oil or poison already on your weapon showed as missing when you had none left in your bags.
 - Fixed: the food icon in End Game now shows the stat of your Well Fed (e.g. "+28 SP") for foods that also give XP.

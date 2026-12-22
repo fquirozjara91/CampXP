@@ -877,7 +877,7 @@ function Display:ShowIconMenu(owner, key)
             local pref = root:CreateButton(L["Preferred food"])
             pref:CreateRadio(L["Automatic"], function() return ns.cdb.foodPreferred == nil end,
                 function() ns.cdb.foodPreferred = nil ns:FullUpdate() end)
-            for _, f in ipairs(ns:GetBagFoods()) do
+            for _, f in ipairs(ns:GetBagFoods(true)) do
                 if not f.missing then
                     local id = f.id
                     pref:CreateRadio(format("%s |cff888888(%d)|r", ns.GetItemName(id) or id, f.count),
@@ -885,6 +885,9 @@ function Display:ShowIconMenu(owner, key)
                         function() ns.cdb.foodPreferred = id ns:FullUpdate() end)
                 end
             end
+            root:CreateCheckbox(L["Grid: show regular food and water (no stats or XP)"],
+                function() return ns.cdb.showPlainFood ~= false end,
+                function() ns:SetShowPlainFood(ns.cdb.showPlainFood == false) end)
             if not ns:IsEndgame() then
                 root:CreateCheckbox(L["Ask before eating food without XP"],
                     function() return ns.cdb.confirmNoXP end,
@@ -1135,8 +1138,8 @@ function Display:BuildPicker(animate)
     -- round: sin título (grilla transparente); los ítems empiezan más arriba
     p.title:SetShown(not round)
     local top = round and 6 or 24
-    local list
-    if mode == "food" then list = ns:GetBagFoods()
+    local list, hidden
+    if mode == "food" then list, hidden = ns:GetBagFoods()
     elseif mode == "consumables" then list = ns:GetBagConsumables()
     else list = ns:GetBagCampItems() end
     for _, b in ipairs(p.buttons) do b:Hide() end
@@ -1147,7 +1150,8 @@ function Display:BuildPicker(animate)
                     camp = L["You have no campfire kits or camp items in your bags."],
                     consumables = L["You have no consumables with a buff in your bags."] }
     p.title:SetText(TITLES[mode])
-    p.empty:SetText(EMPTY[mode])
+    p.empty:SetText((hidden or 0) > 0 and L["You only have regular food (hidden: right-click the food icon to show it)."]
+        or EMPTY[mode])
 
     for i, f in ipairs(list) do
         local b = self:GetPickButton(i)

@@ -254,6 +254,7 @@ local CHAR_DEFAULTS = {
     gridShowCount = true, gridShowBadge = true, gridShowCheck = true,
     statColors = {},     -- [estadística] = { r, g, b } insignias de la grilla en End Game
     tooltip = {},        -- [sección] = "always" | "shift" | "off" (vacío = valores por defecto)
+    showPlainFood = true, -- grilla: comida y agua normales (solo recuperan vida/maná)
     confirmNoXP = true, -- preguntar antes de comer comida sin XP
     foodChoice = nil,   -- última comida XP elegida en la grilla
     foodPreferred = nil, -- comida fija del ícono (menú del clic derecho); nil = automática
@@ -742,14 +743,42 @@ end
 -- Resultado ya definitivo de FoodGivesXP (nil = aún no se sabe)
 function ns.FoodXPKnown(id) return foodXPCache[id], foodPctCache[id] end
 
+-- Comida o agua normal: hay que sentarse, solo recupera vida/maná y no da estadística ni XP.
+-- Con el tooltip sin cargar devuelve false (se muestra). Las que tienen otro efecto sin sentarse
+-- (Dragonbreath Chili, alcohol, Whipper Root Tuber) no cuentan como normales.
+local SEATED_WORDS = { "seated", "sentad" } -- "Must remain seated" / "Debes permanecer sentado"
+function ns:IsPlainFood(id)
+    local known = ns.FOOD_DB and ns.FOOD_DB[id]
+    if known and (known.xp or known.wf) then return false end
+    local ok, lines = pcall(ItemTooltipLines, id)
+    if not ok or not lines then return false end
+    local text = table.concat(lines, " ")
+    if ns.ParseXP(text) or self:FoodGivesWellFed(id) ~= false then return false end
+    local low = text:lower()
+    for _, w in ipairs(SEATED_WORDS) do
+        if low:find(w, 1, true) then return true end
+    end
+    return false
+end
+
+function ns:SetShowPlainFood(v)
+    self.cdb.showPlainFood = v and true or false
+    if self.Config and self.Config.RebuildGrid then self.Config:RebuildGrid() end -- grilla abierta
+    self:FullUpdate()
+end
+
 -- Comidas de las bolsas: { {id, count, xp, stat}, ... } con las buenas primero
+-- all = también las normales aunque estén ocultas. 2º valor: cuántas se ocultaron.
 -- (Leveling: xp = da XP; End Game: xp = da Well Fed y stat = su texto corto)
-function ns:GetBagFoods()
-    local list = {}
+function ns:GetBagFoods(all)
+    local list, hidden = {}, 0
+    local hidePlain = not all and self.cdb.showPlainFood == false
     local endgame = self:IsEndgame()
     for id, count in pairs(bagSnapshot) do
         if ns.IsFoodItem(id) then
-            if endgame then
+            if hidePlain and self:IsPlainFood(id) then
+                hidden = hidden + 1
+            elseif endgame then
                 local wf, stat, statKey, statKeys = self:FoodGivesWellFed(id)
                 table.insert(list, { id = id, count = count, xp = wf, stat = stat, statKey = statKey, statKeys = statKeys })
             else
@@ -784,7 +813,7 @@ function ns:GetBagFoods()
         if (a.xp == true) ~= (b.xp == true) then return a.xp == true end
         return (ns.GetItemName(a.id) or "") < (ns.GetItemName(b.id) or "")
     end)
-    return list
+    return list, hidden
 end
 
 -- Favoritos (clic derecho en la grilla de comida o consumibles)
