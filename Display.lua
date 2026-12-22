@@ -1635,6 +1635,8 @@ function Display:ShowConsumablesTooltip(s)
                 txt, cr, cg, cb = L["to buy"], 1, 0.3, 0.3
             elseif r.outOfStock then
                 txt, cr, cg, cb = L["out of stock"], 0.5, 0.5, 0.5
+            elseif r.offList then
+                txt, cr, cg, cb = L["not active"], 0.5, 0.5, 0.5 -- opcional o fuera del preset: no se exige
             else
                 txt, cr, cg, cb = L["missing"], 1, 0.3, 0.3
             end
@@ -1642,7 +1644,7 @@ function Display:ShowConsumablesTooltip(s)
             if not r.verified and not r.buy then label = label .. " |cff888888" .. L["(not seen yet)"] .. "|r" end
             if r.offList and not shownOther then
                 shownOther = true
-                GameTooltip:AddLine(L["Not in your preset:"], 0.5, 0.5, 0.5)
+                GameTooltip:AddLine(L["Not counted in your preset:"], 0.5, 0.5, 0.5)
             end
             local lr = r.offList and 0.6 or 1
             GameTooltip:AddDoubleLine(label, txt, lr, lr, lr, cr, cg, cb)

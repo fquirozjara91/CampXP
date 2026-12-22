@@ -116,6 +116,21 @@ check(s.trackedCount == 6 and #ns:PresetShown("cons") == 11, "Brujo: 6 recomenda
 start("WARLOCK", "destro", 3, {})
 s, by = compute()
 check(s.trackedCount == 7 and by["db:fire"], "Destrucción: suma Elixir of Fire Power")
+-- captura de Felipe: Lesser Wizard Oil (el último, ya sin stock) junto a Windfury 4
+local LWO = { slot = "main", text = "Lesser Wizard Oil", rem = 1800, key = "main:Lesser Wizard Oil" }
+local WF = { slot = "main", text = "Windfury 4", rem = 3540, enchant = 1669, key = "main:Windfury 4" }
+start("SHAMAN", "enh", 3, { [20750] = 2, [12643] = 10 })
+ENCH = { LWO, WF }
+s, by = compute()
+check(by.weapon.active and by.weapon.remaining == 1800, "aceite puesto que ya no está en las bolsas: cumple con su tiempo")
+ENCH = { WF }
+s, by = compute()
+check(not by.weapon.active, "solo la imbuición: falta el aceite")
+start("SHAMAN", nil, 3, { [20750] = 2 }, {}, false)
+ns.cdb.endgame.tracked.weapon = { items = { [20750] = true }, weapon = true, label = "Weapon" }
+ENCH = { LWO, WF }
+s, by = compute()
+check(not by.weapon.active, "vigilando a mano solo Wizard Oil: otro aceite no vale")
 -- casos de la revisión de la 1.5.0
 ITEM_SPELLS[10309] = 12174
 start("HUNTER", "all", 2, { [13452] = 1 }, { [12174] = buff("Agility") })

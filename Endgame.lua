@@ -875,11 +875,27 @@ local function AuraMatches(self, t, spellId, a)
     return false
 end
 
+-- ¿La línea del arma es de una piedra/aceite/veneno conocido (registro o vínculo confirmado)?
+-- Cada arma lleva uno solo, así que cumple aunque ese ítem ya no se vigile (se gastó el último)
+local function KnownWeaponLine(self, e)
+    local ignored = self.cdb.endgame.ignored or {}
+    local function Match(list, needConf)
+        for id, w in pairs(list or {}) do
+            if not ignored[id] and (not needConf or (w.weapon and w.conf))
+                and ((w.wtext and e.text == w.wtext) or (w.enchant and e.enchant == w.enchant)) then return true end
+        end
+        return false
+    end
+    return Match(ns.WEAPON_REG) or Match(self.db and self.db.consLinks, true)
+end
+
 local function TrackedAura(self, key, t, now)
     if t.weapon then
         local enchants = ns.WeaponEnchants()
         local withText = false
         for _, e in ipairs(enchants) do if e.text then withText = true end end
+        -- vigilando a mano un ítem concreto (sin automático ni preset): solo vale ese
+        local anyKnown = self.cdb.endgame.auto or self:ActivePreset() ~= nil
         local best = {} -- slot > tiempo restante de este ítem
         for _, e in ipairs(enchants) do
             local mine = false
@@ -902,6 +918,7 @@ local function TrackedAura(self, key, t, now)
                 for id in pairs(t.items) do if self:ItemLink(id) then learnedAny = true end end
                 mine = not learnedAny
             end
+            if not mine and anyKnown then mine = KnownWeaponLine(self, e) end
             if mine and (not best[e.slot] or e.rem > best[e.slot]) then best[e.slot] = e.rem end
         end
         -- en WoW Forever la piedra convive con Windfury y otros: cada arma equipada
