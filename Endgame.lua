@@ -980,9 +980,18 @@ local function CoveredByOther(self, t)
     -- registro: buffs de clase de la misma categoría (Arcane Intellect ↔ scroll de Intelecto),
     -- tuyos o de otro (si eres mago, tu propio Arcane Intellect también lo cubre)
     local cat = t.cat and ns.CONS_BY_KEY[t.cat]
-    -- vigilas algo del grupo que supera al buff que lo cubre (Juju Power sobre Grizzly): aún sirve
+    -- algo del grupo supera al buff que lo cubre (Juju Power sobre Grizzly): aún sirve si lo llevas,
+    -- o si no llevas nada del grupo y es lo que hay que comprar
     if cat and cat.above then
-        for id in pairs(t.items) do if cat.above[id] then cat = nil break end end
+        local ignored, stock, better, wanted = self.cdb.endgame.ignored or {}, 0, false, false
+        for id in pairs(t.items) do
+            stock = stock + (ns.GetItemCount(id) or 0)
+            if cat.above[id] then wanted = true end
+        end
+        for id in pairs(cat.above) do
+            if (ns.GetItemCount(id) or 0) > 0 and not ignored[id] then better = true end
+        end
+        if better or (wanted and stock == 0) then cat = nil end
     end
     local cover = cat and ((cat.covers and ClassCover(self, cat)) or (cat.coversAll and ClassCoverAll(self, cat.coversAll)))
     if cover then return cover end
@@ -1085,10 +1094,10 @@ end
 local function AltAura(self, alts, now)
     local best, bestRem
     for _, id in ipairs(alts) do
-        local cat = ns.CONS_BY_ITEM[id]
+        -- solo el buff de ESA alternativa: un pergamino de su grupo no vale por el recomendado
         local _, useId = UseSpell(id)
         for spellId, a in pairs(self.auras) do
-            if a.own and ((useId and spellId == useId) or (cat and ns.CatUseSpells(cat)[spellId])) then
+            if a.own and useId and spellId == useId then
                 local rem = (a.expirationTime and a.expirationTime > 0) and (a.expirationTime - now) or math.huge
                 if rem > 0 and (not bestRem or rem > bestRem) then best, bestRem = a, rem end
             end
@@ -1179,6 +1188,10 @@ function ns:ComputeConsumables(s, now)
                     if not t.items[alt] then
                         others[#others + 1] = alt
                         local n = ns.GetItemCount(alt) or 0
+                        -- de otro grupo y ya anulada (Greater Agility con Mongoose puesto): no sirve de reemplazo
+                        local acat = ns.CONS_BY_ITEM[alt]
+                        if n > 0 and acat and acat.key ~= t.cat
+                            and CoveredByOther(self, { items = { [alt] = true }, cat = acat.key }) then n = 0 end
                         count = count + n
                         if n > 0 and self:IsFavorite(alt) then fav = fav or alt end
                         if n > 0 and not best then best = alt end
@@ -1224,7 +1237,12 @@ function ns:ComputeConsumables(s, now)
         -- lo que no es de la lista se ve pero no suma
         local inPreset = mainId ~= nil
         row.inPreset = presetOn and inPreset or nil
-        row.offList = presetOn and not inPreset or nil
+        -- opcional del registro marcado a mano (Dragonbreath Chili): el jugador lo quiere, avisa igual
+        local wanted = false
+        for id, how in pairs(t.items) do
+            if how == true and ns.CONS_BY_ITEM[id] and ns.CONS_BY_ITEM[id].optional then wanted = true end
+        end
+        row.offList = presetOn and not inPreset and not wanted or nil
         row.buy = row.inPreset and row.outOfStock or nil
         s.ready[key] = active == true
         if hidden then
@@ -1547,7 +1565,7 @@ function ns:CheckConsumables(reason, force)
                 table.insert(expiring, format("%s (%s)", r.label, ns.FormatTime(r.remaining)))
             end
         end
-        if not r.offList and not r.buy and eg.lowStock > 0 and r.count <= eg.lowStock and self:ConsAlertOn(r.t, "lowstock") then
+        if not r.offList and not r.buy and not r.coveredBy and eg.lowStock > 0 and r.count <= eg.lowStock and self:ConsAlertOn(r.t, "lowstock") then
             table.insert(low, format("%s (%d)", ns.GetItemName(r.itemId) or r.label, r.count))
         end
     end

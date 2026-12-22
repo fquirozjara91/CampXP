@@ -31,12 +31,20 @@ When you reach level 60, CampXP offers to switch (or use `/cxp mode` anytime):
 - A new **Consumables** icon tracks the elixirs, flasks, scrolls and weapon stones/oils in your bags, **automatically**:
   - Shows how many are up ("3/4") and the time of the one that expires first.
   - **Reminders when you enter a dungeon/raid and on ready check**: what's missing, what's about to expire, and what's running low.
-  - Buffs that **don't stack count as one** (Scroll of Strength and Elixir of Ogre's Strength: the stronger one wins).
+  - Knows the **WoW Forever stacking rules**: buffs that don't stack count as one (Scroll of Strength, Elixir of Greater Strength and Juju Power: the stronger one wins), and combined elixirs cover the simple ones they replace (with Elixir of the Phalanx up, it won't ask for health or armor elixirs).
   - **Class buffs cover their scroll**: if a mage gives you Arcane Intellect, CampXP won't ask you to use your Scroll of Intellect.
   - **Weapon stones, oils and poisons**, even with Windfury on the same weapon. When dual wielding, clicking one shows your two weapons (main hand left, off-hand right) with their current enchant, so you choose where it goes.
   - The green check in the grid means that buff is already up.
   - Learns exactly which buff each item gives the moment you use it. Right-click any item to stop tracking it, link it to a buff by hand, choose its alerts or **report a problem**.
-  - **Presets by spec**: right-click the Consumables icon, pick your spec and a level (Casual, Gamer, Hardcore). The grids show what your spec should bring, what you're missing in grey (click with the Auction House open to search it) and a reminder of what to buy before the raid.
+
+### Presets by spec
+
+Right-click the Consumables icon and pick your spec (all classes) and a level: **Casual** (food), **Gamer** (+ the main elixirs) or **Hardcore** (+ flask and the expensive extras). Lists are based on WoW Forever class guides.
+
+- The grids show everything your spec can use: the recommended items, their **alternatives** (another food, another flask, a cheaper elixir) and optional extras. What you don't have appears in grey.
+- **Any alternative fulfills the slot**: bring the one that fits the encounter or your budget. Optional extras never count as missing.
+- When you enter a dungeon/raid or get a ready check, CampXP tells you what you still need to buy.
+- Click a grey item with the Auction House open to search for it (uses Auctionator if installed).
 
 *End Game mode is in beta: consumable detection is still being tuned. Reports are very welcome.*
 
@@ -93,10 +101,18 @@ CampXP vigila los buffs que importan en WoW Forever y te avisa cuando falta uno,
 - La comida muestra la estadística de tu **Bien alimentado** y la grilla la marca con el color que elijas.
 - Ícono de **Consumibles** que vigila **automáticamente** elixires, frascos, pergaminos y piedras/aceites de tus bolsas:
   - Avisos **al entrar a dungeon/raid y en el ready check**: qué falta, qué está por expirar y qué te queda poco.
-  - Los buffs que **no se acumulan cuentan como uno** (gana el mayor) y los **buffs de clase cubren su pergamino** (con Arcane Intellect no te pide el pergamino de Intelecto).
+  - Conoce las **reglas de acumulación de WoW Forever**: los buffs que no se acumulan cuentan como uno (gana el mayor), los elixires combinados cubren a los simples que reemplazan (con Elixir of the Phalanx no te pide los de salud ni armadura) y los **buffs de clase cubren su pergamino** (con Arcane Intellect no te pide el pergamino de Intelecto).
   - **Piedras, aceites y venenos** de arma, incluso con Windfury. Con dos armas, al hacer clic eliges en cuál aplicarlo (principal a la izquierda, secundaria a la derecha).
   - Check verde en la grilla = ese buff ya está puesto. Clic derecho para dejar de vigilar, vincular a mano, elegir avisos o **reportar un problema**.
-  - **Predeterminados por spec**: clic derecho en el ícono de Consumibles, eliges tu spec y un nivel (Casual, Gamer, Hardcore). Las grillas muestran lo que tu spec debería llevar, lo que te falta en gris (clic con la subasta abierta para buscarlo) y un aviso de qué comprar antes de la raid.
+
+### Predeterminados por spec
+
+Clic derecho en el ícono de Consumibles y eliges tu spec (todas las clases) y un nivel: **Casual** (comida), **Gamer** (+ los elixires principales) o **Hardcore** (+ frasco y los extras más caros). Las listas se basan en guías por clase de WoW Forever.
+
+- Las grillas muestran todo lo que tu spec puede usar: lo recomendado, sus **alternativas** (otra comida, otro frasco, un elixir más barato) y los opcionales. Lo que no tienes sale en gris.
+- **Cualquier alternativa cumple**: lleva la que convenga según el encuentro o tu presupuesto. Los opcionales nunca cuentan como faltantes.
+- Al entrar a un dungeon/raid o en el ready check, CampXP te dice qué te falta comprar.
+- Clic en un ítem gris con la casa de subastas abierta para buscarlo (usa Auctionator si lo tienes).
 
 *El modo End Game está en beta: la detección de consumibles aún se está ajustando. Los reportes son bienvenidos.*
 

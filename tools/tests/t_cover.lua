@@ -14,7 +14,7 @@ ns.cdb = { endgame = { auto = false, warnMin = 10, tracked = {
 ns.PresetSet = function() return {} end
 ns.PresetAlts = function() return {} end
 ns.ActivePreset = function() return nil end
-ns.GetItemCount = function() return 3 end
+ns.GetItemCount = function(id) return id == 12451 and 0 or 3 end
 ns.ItemStatSig = function() return nil end
 ns.IsPermanentEnhancement = function() return false end
 ns.IsFavorite = function() return false end
@@ -52,6 +52,7 @@ check(covered("int", 9179, 1250940, "Elixir of the Owl"), "Owl cubre Greater Int
 check(covered("spi", 250347, 1250981, "Elixir of the Whale"), "Whale cubre Greater Spirit")
 check(covered("sta", 10307, 17537, "Elixir of Brute Force"), "Brute Force cubre el pergamino de Aguante")
 check(covered("str", 10310, 1250986, "Elixir of the Grizzly"), "Grizzly cubre el pergamino de Fuerza")
+ns.GetItemCount = function(id) return id == 12451 and 1 or 0 end
 check(not covered("str", 12451, 1250986, "Elixir of the Grizzly"), "Grizzly no cubre Juju Power (+30)")
 check(not covered("str", 10310, 17538, "Elixir of the Mongoose"), "Mongoose no cubre Fuerza")
 -- Ferocity (Str + Agi): solo cubierto si las dos estadísticas vienen de otro lado

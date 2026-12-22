@@ -118,11 +118,12 @@ acumulan; aplicar con `--write`, re-correr (debe quedar en 0) y probar.
 | 1.4.6 | Booleanos secretos en `SuppressReason` |
 | 1.4.7 | Presets por spec, menús de clic derecho, grilla de profesiones, Firewater agrupado, arreglo Blessing of Might |
 | 1.4.8 | Aviso del saco de dormir, kits de armadura |
-| **1.4.9 (sin publicar, en `dev/1.4.0`)** | No leer auras secretas (Discover/Endgame), registro de armas (Dense Weightstone, Elemental, 7 aceites), comidas de raid y 9 comidas descubiertas, grupos confirmados (flask, grizzly, hp, sp, regen, familiar), Troll's Blood por rangos, familiares agrupados, profesiones vía `GetProfessions` + `SKILL_LINES_CHANGED`, importador mejorado |
+| 1.4.9 | No leer auras secretas (Discover/Endgame), registro de armas (Dense Weightstone, Elemental, 7 aceites), comidas de raid y 9 comidas descubiertas, grupos confirmados (flask, grizzly, hp, sp, regen, familiar), Troll's Blood por rangos, familiares agrupados, profesiones vía `GetProfessions` + `SKILL_LINES_CHANGED`, importador mejorado |
+| 1.5.0 | Presets según las guías de clase de Icy Veins con alternativas (`alts`) y opcionales (`O`), reglas de acumulación de Forever (`covers` con elixires combinados, `above`, `coversAll`), Shadow/Frost Oil, piedra + Windfury |
 
 ## Pendiente / a vigilar
 
-- 1.4.9 lista para publicar cuando Felipe diga (falta entrada en CHANGELOG + versión).
+- 1.5.0: amigos de Felipe prueban los presets de cada clase (él no tiene todas). Sin guía propia aún: Paladín Protección, Sacerdote Sombras, Chamán Elemental, Druida Equilibrio.
 - Supuestos sin probar: rangos de Troll's Blood se reemplazan entre sí; familiares Rat/Frog/Cat no se acumulan.
 - Idea aprobada, por diseñar (conversarla antes de desarrollar): **aviso de munición baja** para Cazador (flechas/balas). La guía de Icy Veins sugiere llevar unas 1000 por hora de raid. Definir umbral, cuándo avisa (al entrar a mazmorra/raid, ready check) y si aplica en Leveling.
 - Diferidos: interacción objetos de campamento vs Camp Benefits; quitar Pouch of Violet Dust cuando Blizzard lo saque.

@@ -1,6 +1,17 @@
 -- Generado desde CHANGELOG.md por tools/gen_changelog.py (no editar a mano)
 local ADDON, ns = ...
 ns.CHANGELOG = [[
+## 1.5.0
+- **Presets rebuilt from the WoW Forever class guides**: updated lists for Warrior, Rogue, Mage, Druid, Hunter, Warlock, Enhancement Shaman and Retribution Paladin. Warlock now has a separate Destruction preset.
+- **Every option in sight**: the Food and Consumables grids now also show the alternatives for each slot (another food, another flask, Elixir of the Grizzly instead of Mongoose...) and optional extras. Any one of the alternatives fulfills the slot; optional extras never count as missing.
+- **WoW Forever stacking rules**: elixirs, Jujus and scrolls that give the same stat now count as one buff, and so do the Blasted Lands buffs, the Zanza potions and Stamina drinks.
+- **Combined elixirs cover the simple ones they replace**: with Elixir of the Phalanx up, CampXP no longer asks for health or armor elixirs. The same goes for Mongoose, Cunning, Owl, Whale, Sages, Grizzly and Brute Force and their stats.
+- Elixir of the Sages is only considered covered when you have both Arcane Intellect and Divine Spirit.
+- Dragonbreath Chili appears in the Food grid; right-click it to track its buff (it stacks with Well Fed).
+- New weapon consumables recognized right away: Shadow Oil, Frost Oil, Rough and Coarse Sharpening Stones.
+- More foods recognized (Clam Linguine, Bear Bruscitti, Baked Salmon, Swiftstrike Steak and others), and foods whose stats changed in Forever are now correct (Grilled Squid, Nightfin Soup, Tender Wolf Steak).
+- Fixed: with a sharpening stone or oil and Windfury (or another imbue) on the same weapon, CampXP could mix them up.
+
 ## 1.4.9
 - Camp grid: professions are detected more reliably, and the grid updates by itself when you learn or unlearn a profession.
 - Weapon consumables: Dense Weightstone, Elemental Sharpening Stone and all wizard and mana oils are now recognized right away.

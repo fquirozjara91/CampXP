@@ -116,4 +116,42 @@ check(s.trackedCount == 6 and #ns:PresetShown("cons") == 11, "Brujo: 6 recomenda
 start("WARLOCK", "destro", 3, {})
 s, by = compute()
 check(s.trackedCount == 7 and by["db:fire"], "Destrucción: suma Elixir of Fire Power")
+-- casos de la revisión de la 1.5.0
+ITEM_SPELLS[10309] = 12174
+start("HUNTER", "all", 2, { [13452] = 1 }, { [12174] = buff("Agility") })
+ns.CONS_BY_KEY.agi.useDone = nil
+s, by = compute()
+check(not by["db:" .. G[13452].key].active, "un pergamino de Agilidad no vale por Mongoose")
+start("WARRIOR", "dps", 3, { [9206] = 1 }, { [1250986] = buff("Elixir of the Grizzly") })
+s, by = compute()
+check(by["db:str"].coveredBy == "Elixir of the Grizzly", "Grizzly puesto y solo Greater Strength en bolsas: no lo pide")
+start("WARRIOR", "dps", 3, { [12451] = 1 }, { [1250986] = buff("Elixir of the Grizzly") })
+s, by = compute()
+check(not by["db:str"].active, "con Juju Power en bolsas sí lo pide")
+start("WARRIOR", "dps", 3, {}, { [1250986] = buff("Elixir of the Grizzly") })
+s, by = compute()
+check(by["db:str"].buy and by["db:str"].itemId == 12451, "sin nada de Fuerza: comprar Juju Power")
+start("PALADIN", "ret", 2, { [9187] = 1 }, { [17538] = buff("Elixir of the Mongoose") })
+s, by = compute()
+check(by["db:str"].buy and by["db:str"].itemId == 9206, "Greater Agility anulado por Mongoose no reemplaza a la Fuerza")
+start("WARRIOR", "dps", 2, { [12217] = 2 })
+ns.cdb.endgame.tracked["db:chili"] = { items = { [12217] = true }, cat = "chili", label = "chili" }
+s, by = compute()
+check(by["db:chili"] and not by["db:chili"].offList, "chili marcado a mano: cuenta y avisa")
+-- stock bajo: no avisa de lo que ya está cubierto
+local msg
+ns.Notify = function(_, m) msg = m end
+ns.SoundFor = function() end
+ns.ScanAuras = function() end
+ns.AurasLocked = function() return false end
+ns.CAT = { consumables = {} }
+start("PALADIN", "ret", 2, {}, { [1250986] = buff("Elixir of the Grizzly") })
+ns.cdb.endgame.lowStock, ns.cdb.endgame.presetBuy, ns.cdb.enabled = 2, false, { consumables = true }
+ns.ComputeState = function() compute() end
+ns:CheckConsumables("instance", true)
+check(not (msg and msg:find("item9206", 1, true)), "cubierto por Grizzly: sin aviso de stock bajo")
+start("PALADIN", "ret", 2, { [9206] = 1 }, {})
+ns.cdb.endgame.lowStock, ns.cdb.endgame.presetBuy, ns.cdb.enabled = 2, false, { consumables = true }
+ns:CheckConsumables("instance", true)
+check(msg and msg:find("item9206", 1, true), "sin cubrir: sí avisa del stock bajo")
 print(ok_all and "PRESETS OK" or "PRESETS FAILED")
