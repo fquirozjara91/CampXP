@@ -124,5 +124,6 @@ acumulan; aplicar con `--write`, re-correr (debe quedar en 0) y probar.
 
 - 1.4.9 lista para publicar cuando Felipe diga (falta entrada en CHANGELOG + versión).
 - Supuestos sin probar: rangos de Troll's Blood se reemplazan entre sí; familiares Rat/Frog/Cat no se acumulan.
+- Idea aprobada, por diseñar (conversarla antes de desarrollar): **aviso de munición baja** para Cazador (flechas/balas). La guía de Icy Veins sugiere llevar unas 1000 por hora de raid. Definir umbral, cuándo avisa (al entrar a mazmorra/raid, ready check) y si aplica en Leveling.
 - Diferidos: interacción objetos de campamento vs Camp Benefits; quitar Pouch of Violet Dust cuando Blizzard lo saque.
 - El reporte de errores del 2026-12-09 no mostró errores de la 1.4.8; confirmar en mazmorra/BG con BugSack.
