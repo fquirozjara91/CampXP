@@ -15,6 +15,7 @@ Solo con pedido explícito de Felipe ("publícalo", "súbelo como 1.x.y"). El to
 3. `/cxp-probar` pasa entero.
 4. Revisión independiente del diff desde la última versión publicada con el agente **`revisor-codigo`**
    (`git diff v<anterior>..HEAD`); arreglar lo importante antes de seguir.
+5. Agente **`gitflow`**: revisión de ramas, versión y tags antes del push a `main`, y otra vez después de publicar.
 
 ## Versión y notas
 1. Número: el que diga Felipe; si no, subir el último dígito (`1.4.8` → `1.4.9`).

@@ -417,9 +417,13 @@ function ns:ScanAuras()
                 if isFoodAura then
                     -- recuerda qué ítem dejó este "Well Fed" (comida XP o normal)
                     self:RecordFoodSource(spellId, a)
-                    if not e and self:ClassifyFood(spellId, a) then
-                        self:AddEntry("food", spellId, nil, a.name, a.icon)
-                        self.Print(format(L["XP food detected: %s (%d)"], a.name, spellId))
+                    if not e then
+                        -- End Game: cuenta cualquier Well Fed, también el que no da XP
+                        local isXP = self:ClassifyFood(spellId, a)
+                        if isXP or self:IsEndgame() then
+                            self:AddEntry("food", spellId, nil, a.name, a.icon)
+                        end
+                        if isXP then self.Print(format(L["XP food detected: %s (%d)"], a.name, spellId)) end
                     end
                     -- (la comida no usa ítems asociados: los de XP salen de su tooltip)
                 elseif e then

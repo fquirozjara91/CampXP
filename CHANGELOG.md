@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.1
+- Fixed: a weapon stone, oil or poison already on your weapon showed as missing when you had none left in your bags.
+- Fixed: the food icon in End Game now shows the stat of your Well Fed (e.g. "+28 SP") for foods that also give XP.
+- Consumables tooltip: optional items and items outside your preset now show as "not active" in grey instead of "missing" in red.
+- The dungeon/raid reminder no longer asks you to buy food while you are Well Fed (unless it is about to run out).
+
 ## 1.5.0
 - **Presets rebuilt from the WoW Forever class guides**: updated lists for Warrior, Rogue, Mage, Druid, Hunter, Warlock, Enhancement Shaman and Retribution Paladin. Warlock now has a separate Destruction preset.
 - **Every option in sight**: the Food and Consumables grids now also show the alternatives for each slot (another food, another flask, Elixir of the Grizzly instead of Mongoose...) and optional extras. Any one of the alternatives fulfills the slot; optional extras never count as missing.

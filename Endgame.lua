@@ -187,7 +187,8 @@ function ns:AuraStatText(a)
     local lines = self:GetAuraTooltipLines(a)
     if #lines < 2 then return nil end -- aún sin descripción
     local txt = ns.ParseStats(StripXP(lines))
-    auraStatCache[key] = txt or false
+    -- "sin estadística" solo se recuerda con el tooltip completo (nombre, descripción y tiempo)
+    if txt or #lines >= 3 then auraStatCache[key] = txt or false end
     return txt
 end
 
@@ -1601,7 +1602,10 @@ function ns:CheckConsumables(reason, force)
     -- predeterminado: lo de tu lista que no tienes (al entrar a mazmorra/raid y en el ready check)
     if (reason == "instance" or reason == "readycheck") and eg.presetBuy ~= false then
         local food, alts = {}, self:PresetAlts("food")
-        local fed = self.state.food and self.state.food.active
+        local fs = self.state.food
+        local left = fs and fs.remaining or 0
+        -- por vencer cuenta como no puesto (0 = sin dato de tiempo)
+        local fed = fs and fs.active and (left <= 0 or left > (self.cdb.endgame.warnMin or 10) * 60)
         for _, id in ipairs(self:PresetItems("food")) do
             local n = ns.GetItemCount(id) or 0
             for _, alt in ipairs(alts[id] or {}) do n = n + (ns.GetItemCount(alt) or 0) end -- otra comida de la guía también vale

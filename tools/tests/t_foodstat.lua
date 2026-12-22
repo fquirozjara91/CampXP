@@ -14,4 +14,10 @@ check(stat("Your Stamina is increased by 15.\nExperience gained from kills incre
 check(stat("Your Stamina is increased by 15.", "Experience gained from kills increased by 5%.") == "+15 Sta", "XP en línea aparte (como antes)")
 check(stat("Stamina and Spirit increased by 12.") == "+12 Sta/Spi", "sin XP (como antes)")
 check(stat("Experience gained from kills increased by 5%.") == nil, "solo XP: sin estadística")
+-- tooltip incompleto primero, completo después: no debe quedar guardado "sin estadística"
+local a = { auraInstanceID = 900, expirationTime = 5000 }
+ns.GetAuraTooltipLines = function() return { "Well Fed", "29 minutes remaining" } end
+check(ns:AuraStatText(a) == nil, "tooltip incompleto: sin estadística todavía")
+ns.GetAuraTooltipLines = function() return { "Well Fed", "Your Strength is increased by 20.", "29 minutes remaining" } end
+check(ns:AuraStatText(a) == "+20 Str", "tooltip completo: aparece")
 print(ok_all and "FOODSTAT OK" or "FOODSTAT FAILED")

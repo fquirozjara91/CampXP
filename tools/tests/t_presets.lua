@@ -178,4 +178,7 @@ check(msg and msg:find("item13928", 1, true), "sin Well Fed ni comida: pide Gril
 msg, ns.state.food = nil, { active = true }
 ns:CheckConsumables("instance", true)
 check(msg == nil, "con Well Fed puesto: no pide comida")
+msg, ns.state.food = nil, { active = true, remaining = 60 }
+ns:CheckConsumables("instance", true)
+check(msg and msg:find("item13928", 1, true), "Well Fed por vencer: pide comida")
 print(ok_all and "PRESETS OK" or "PRESETS FAILED")

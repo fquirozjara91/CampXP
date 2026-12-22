@@ -98,7 +98,7 @@ Empaquetado: `.pkgmeta` (BigWigs Packager) ignora `docs`, `tools`, `CLAUDE.md`, 
 4. **Probar** (`/cxp-probar`) y **desplegar al juego** (`/cxp-desplegar`); Felipe prueba.
 5. **Publicar** (`/cxp-publicar`) solo cuando Felipe lo pide.
 
-Agentes en `.claude/agents/` para delegar: `wowhead-verificador`, `triage-errores`, `benchmark-addon`, `revisor-codigo`, `curseforge-comentarios`.
+Agentes en `.claude/agents/` para delegar: `wowhead-verificador`, `triage-errores`, `benchmark-addon`, `revisor-codigo`, `curseforge-comentarios`, `gitflow` (versiones, ramas y tags: antes y después de publicar).
 
 ## Revisión de consumibles (resumen; detalle en la skill)
 
@@ -120,6 +120,7 @@ acumulan; aplicar con `--write`, re-correr (debe quedar en 0) y probar.
 | 1.4.8 | Aviso del saco de dormir, kits de armadura |
 | 1.4.9 | No leer auras secretas (Discover/Endgame), registro de armas (Dense Weightstone, Elemental, 7 aceites), comidas de raid y 9 comidas descubiertas, grupos confirmados (flask, grizzly, hp, sp, regen, familiar), Troll's Blood por rangos, familiares agrupados, profesiones vía `GetProfessions` + `SKILL_LINES_CHANGED`, importador mejorado |
 | 1.5.0 | Presets según las guías de clase de Icy Veins con alternativas (`alts`) y opcionales (`O`), reglas de acumulación de Forever (`covers` con elixires combinados, `above`, `coversAll`), Shadow/Frost Oil, piedra + Windfury |
+| 1.5.1 | Cualquier piedra/aceite conocido puesto cumple el arma, estadística de comidas con XP en el ícono, "not active" para opcionales, sin pedir comida con Well Fed (pruebas de Felipe con Chamán Mejora) |
 
 ## Pendiente / a vigilar
 
