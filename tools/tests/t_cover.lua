@@ -3,7 +3,7 @@ local ok_all = true
 local function check(c, msg) if not c then ok_all = false; print("FAIL: " .. msg) else print("ok  " .. msg) end end
 for _, c in ipairs(ns.CONS_DB) do
     for _, k in ipairs(c.coversAll or {}) do
-        check(ns.CONS_BY_KEY[k] and ns.CONS_BY_KEY[k].covers, c.key .. ": coversAll apunta a un grupo con covers (" .. k .. ")")
+        if type(k) == "string" then check(ns.CONS_BY_KEY[k] and ns.CONS_BY_KEY[k].covers, c.key .. ": coversAll apunta a un grupo con covers (" .. k .. ")") end
     end
 end
 ns.db = ns.db or {}
@@ -54,4 +54,16 @@ check(covered("sta", 10307, 17537, "Elixir of Brute Force"), "Brute Force cubre 
 check(covered("str", 10310, 1250986, "Elixir of the Grizzly"), "Grizzly cubre el pergamino de Fuerza")
 check(not covered("str", 12451, 1250986, "Elixir of the Grizzly"), "Grizzly no cubre Juju Power (+30)")
 check(not covered("str", 10310, 17538, "Elixir of the Mongoose"), "Mongoose no cubre Fuerza")
+-- Ferocity (Str + Agi): solo cubierto si las dos estadísticas vienen de otro lado
+local function ferocity(auras)
+    ns.cdb.endgame.tracked = { ["db:ferocity"] = { items = { [250350] = true }, cat = "ferocity", label = "f", spellName = "x" } }
+    ns.auras = auras
+    local s = {}
+    ns:ComputeConsumables(s, NOW)
+    return s.list[1].coveredBy
+end
+local MON = { name = "Elixir of the Mongoose", own = true, expirationTime = NOW + 900 }
+local STR = { name = "Greater Strength", own = true, expirationTime = NOW + 2000 }
+check(not ferocity({ [17538] = MON }), "Mongoose solo: Ferocity aún da Fuerza")
+check(ferocity({ [17538] = MON, [11405] = STR }) == "Elixir of the Mongoose", "Mongoose + Greater Strength: Ferocity no suma")
 print(ok_all and "COVER OK" or "COVER FAILED")

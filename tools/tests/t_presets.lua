@@ -105,4 +105,9 @@ check(by["db:rumsey"] and by["db:rumsey"].offList, "el ron es opcional: no cuent
 -- nivel Casual: sin elixires ni sus alternativas
 start("PALADIN", "ret", 1, {})
 check(#ns:PresetShown("cons") == 0 and #ns:PresetShown("food") == 4, "Casual: solo comidas")
+-- cazador: Ferocity da la Fuerza que falta junto a Mongoose; Greater Agility vale por Mongoose
+ITEM_SPELLS[250350], ITEM_SPELLS[9187] = 1250985, 11334
+start("HUNTER", "all", 3, { [250350] = 1, [9187] = 1 }, { [1250985] = buff("Elixir of Ferocity") })
+s, by = compute()
+check(by["db:str"].active and by["db:" .. G[13452].key].itemId == 9187 and s.trackedCount == 7, "Cazador: alternativas y 7 recomendados (" .. s.trackedCount .. ")")
 print(ok_all and "PRESETS OK" or "PRESETS FAILED")

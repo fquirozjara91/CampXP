@@ -6,7 +6,8 @@
 --               combinados que dan igual o más que lo mejor del grupo (Phalanx > Greater Defense).
 --               Si los tienes, usar el consumible no sirve > no se avisa
 --   above     = ítems del grupo que superan a sus covers: si vigilas uno, el grupo no queda cubierto
---   coversAll = claves de otros grupos: queda cubierto solo si TODOS tienen uno de sus covers
+--   coversAll = lista de claves de otros grupos (cuentan sus covers) o de listas de buffs:
+--               queda cubierto solo si hay uno de CADA uno (elixires de dos estadísticas)
 --   confirmed = probado en WoW Forever (el resto viene de guías de Classic)
 --   label     = nombre del grupo (si falta, se usa el nombre del ítem que tengas)
 --   auras     = IDs del buff que deja (cuando no es el mismo que el hechizo "Usar")
@@ -113,7 +114,10 @@ ns.CONS_DB = {
     ------------------------------------------------------------------ WoW Forever
     { key = "mageblood", confirmed = true, label = L["Mana regeneration"],
       items = { 250339, 250340, 20007, 250341 } }, -- Minor, Lesser Mageblood, Mageblood, Greater Mageblood
-    { key = "ferocity", items = { 250350 } },    -- Elixir of Ferocity (Str + Agi)
+    -- Elixir of Ferocity (+18 Str y +18 Agi): no suma nada si otro da igual o más de las dos
+    { key = "ferocity", items = { 250350 }, coversAll = {
+        { 17538, 1250918, 11334 },               -- Agi: Mongoose, Cunning, Greater Agility (+25)
+        { 1250986, 11405, 16323, 17537 } } },    -- Str: Grizzly, Greater Strength (+25), Juju Power (+30), Brute Force (+18)
     { key = "grizzly", confirmed = true, items = { 250351 } },     -- Elixir of the Grizzly (Str + crit)
     { key = "owl", confirmed = true, items = { 250337 } },         -- Elixir of the Owl (Int + crit)
     { key = "whale", items = { 250348 } },       -- Elixir of the Whale (Spi + crit)

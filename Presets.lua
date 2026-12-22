@@ -30,7 +30,7 @@ local LOBSTER, SALMON, SQUID, CHILI = 13933, 13935, 13928, 12217    -- SP, SP, c
 local CLERIC, OWL, WHALE, SAGES = 250333, 250337, 250348, 250338
 local LMAGEBLOOD, GMAGEBLOOD = 250340, 250341
 local MONGOOSE, GRIZZLY, PHALANX, BRUTE = 13452, 250351, 250329, 13453
-local GSTRENGTH, JUJU_POWER, GAGILITY = 9206, 12451, 9187
+local GSTRENGTH, JUJU_POWER, GAGILITY, GINTELLECT, FEROCITY = 9206, 12451, 9187, 9179, 250350
 local FIREWATER, DISTILLED, JUJU_MIGHT = 12820, 246948, 12460
 local HOLY, NATURE, GARCANE, SHADOW = 21546, 250343, 13454, 9264
 local ARTHAS, TROLL, MINOR_FORCE = 9088, 3826, 247755
@@ -42,11 +42,11 @@ local RUMSEY, KREEG = 21151, 18284
 local TITANS, WISDOM, SUPREME = 13510, 13511, 13512
 local N_ACCURACY, N_AGGRESSION, N_PRECISION, N_SWIFTNESS = 274273, 274274, 274275, 274276
 -- arma
-local INSTANT6, SHADOW_OIL, WIZARD_OIL, LMANA_OIL = 8928, 3824, 20750, 20747
+local INSTANT6, SHADOW_OIL, WIZARD_OIL, LMANA_OIL, BMANA_OIL = 8928, 3824, 20750, 20747, 20748
 local ELEMENTAL, DENSE_SHARP, DENSE_WEIGHT = 18262, 12404, 12643
 
 -- Fuente: guías por clase de Icy Veins para WoW Forever (Guerrero, Pícaro, Mago, Sacerdote, Druida,
--- Chamán Mejora, Paladín Retribución). Sin guía revisada aún: Cazador, Brujo, Paladín Protección
+-- Chamán Mejora, Paladín Retribución, Cazador). Sin guía revisada aún: Brujo, Paladín Protección
 local HEALER = { F(SAGES_TEA, { SMOOTHIE, RAPTOR }), C(CLERIC, 2), C(OWL, 2), C(GMAGEBLOOD, 2), C(WHALE, 2, { SAGES }),
                  O(LMANA_OIL, 2), C(WISDOM, 3), O(GIZZARD, 3), O(KREEG, 3), O(RUMSEY, 3) }
 local CASTER = function(power) return { F(LOBSTER, { SALMON }), C(power, 2), C(GARCANE, 2), C(SUPREME, 3) } end
@@ -54,7 +54,12 @@ local CASTER = function(power) return { F(LOBSTER, { SALMON }), C(power, 2), C(G
 ns.PRESETS = {
     HUNTER = {
         { key = "all", name = L["All specs"],
-          items = { F(FLANK, { SWIFTSTRIKE }), C(MONGOOSE, 2), C(SCORPOK, 3), C(TITANS, 3) } },
+          items = { F(SWIFTSTRIKE, { FLANK }), C(MONGOOSE, 2, { GAGILITY }), C(GINTELLECT, 2),
+                    C(DISTILLED, 2, { FIREWATER, JUJU_MIGHT }), C(GMAGEBLOOD, 2, { LMAGEBLOOD }), O(PHALANX, 2),
+                    O(SHADOW_OIL, 2), O(DENSE_SHARP, 2), O(BMANA_OIL, 2), -- solo si peleas cuerpo a cuerpo (o por el maná)
+                    -- la guía pide Ferocity junto con Mongoose y Greater Strength, pero ahí no suma nada: va como alternativa
+                    C(GSTRENGTH, 3, { JUJU_POWER, FEROCITY }), C(SCORPOK, 3, { ROIDS, CORTEX, LUNG, GIZZARD }),
+                    C(WISDOM, 3, { TITANS, N_SWIFTNESS }), O(RUMSEY, 3) } },
     },
     PALADIN = {
         { key = "holy", name = L["Holy"], items = HEALER },

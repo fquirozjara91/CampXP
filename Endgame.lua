@@ -962,7 +962,12 @@ end
 local function ClassCoverAll(self, keys)
     local first, firstExp
     for _, key in ipairs(keys) do
-        local a = ClassCover(self, ns.CONS_BY_KEY[key])
+        local a
+        if type(key) == "table" then
+            for _, sid in ipairs(key) do a = a or self.auras[sid] end
+        else
+            a = ClassCover(self, ns.CONS_BY_KEY[key])
+        end
         if not a then return nil end
         local exp = (a.expirationTime and a.expirationTime > 0) and a.expirationTime or math.huge
         if not first or exp < firstExp then first, firstExp = a, exp end
