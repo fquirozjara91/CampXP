@@ -113,4 +113,7 @@ check(by["db:str"].active and by["db:" .. G[13452].key].itemId == 9187 and s.tra
 start("WARLOCK", "all", 3, {})
 s = compute()
 check(s.trackedCount == 6 and #ns:PresetShown("cons") == 11, "Brujo: 6 recomendados, 11 a la vista")
+start("WARLOCK", "destro", 3, {})
+s, by = compute()
+check(s.trackedCount == 7 and by["db:fire"], "Destrucción: suma Elixir of Fire Power")
 print(ok_all and "PRESETS OK" or "PRESETS FAILED")
