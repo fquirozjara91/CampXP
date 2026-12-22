@@ -962,6 +962,15 @@ function ns:RecordFoodSource(spellId, a)
     if ns.DiscoverFoodEaten then pcall(ns.DiscoverFoodEaten, ns, src.id, spellId, a) end
 end
 
+-- Estadística según la comida que aplicó este buff (respaldo si el tooltip del buff no la dice)
+function ns:FoodSourceStat(spellId, a)
+    local src, exp = self.cdb.auraSource[spellId], EpochExpiry(a)
+    if src and exp and math.abs((src.exp or 0) - exp) <= 5 then
+        local _, stat = self:FoodGivesWellFed(src.itemId)
+        return stat
+    end
+end
+
 -- Devuelve isXP, motivo, pct. Un "Well Fed" puede ser solo de estadísticas.
 local lastClass = {} -- última clasificación conocida por aura (para cuando el tooltip está bloqueado)
 
@@ -1090,7 +1099,7 @@ function ns:ComputeState()
             if a and e.cat == "food" then
                 if self:IsEndgame() then
                     -- End Game: cuenta cualquier Well Fed; se muestra la estadística que da
-                    s.statText = self:AuraStatText(a) or s.statText
+                    s.statText = self:AuraStatText(a) or self:FoodSourceStat(spellId, a) or s.statText
                 else
                     -- Leveling: un "Well Fed" de comida normal no cuenta como buff de XP
                     local isXP, why, pct = self:ClassifyFood(spellId, a)

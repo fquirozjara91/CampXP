@@ -170,9 +170,15 @@ local function StripXP(lines)
     local keep = {}
     for i, l in ipairs(lines) do
         -- la 1ª línea es el nombre del aura; las de XP no son estadística
-        if i > 1 and not ns.ParseXP(l) then table.insert(keep, l) end
+        -- la comida de Forever trae las dos cosas en la misma línea: "Your Spell Damage is increased
+        -- by 28. Experience gained from kills increased by 5%." > se quita solo la frase de XP
+        if i > 1 then
+            for sentence in (l .. "\n"):gmatch("([^%.\n]+)") do
+                if not ns.ParseXP(sentence) then table.insert(keep, sentence) end
+            end
+        end
     end
-    return table.concat(keep, " ")
+    return table.concat(keep, ". ")
 end
 
 function ns:AuraStatText(a)
