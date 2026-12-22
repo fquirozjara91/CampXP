@@ -169,4 +169,13 @@ start("PALADIN", "ret", 2, { [9206] = 1 }, {})
 ns.cdb.endgame.lowStock, ns.cdb.endgame.presetBuy, ns.cdb.enabled = 2, false, { consumables = true }
 ns:CheckConsumables("instance", true)
 check(msg and msg:find("item9206", 1, true), "sin cubrir: sí avisa del stock bajo")
+-- comida del preset: se pide comprar solo sin Well Fed puesto
+start("SHAMAN", "enh", 1, {})
+ns.cdb.endgame.lowStock, ns.cdb.enabled = 0, { consumables = true }
+msg, ns.state.food = nil, { active = false }
+ns:CheckConsumables("instance", true)
+check(msg and msg:find("item13928", 1, true), "sin Well Fed ni comida: pide Grilled Squid")
+msg, ns.state.food = nil, { active = true }
+ns:CheckConsumables("instance", true)
+check(msg == nil, "con Well Fed puesto: no pide comida")
 print(ok_all and "PRESETS OK" or "PRESETS FAILED")

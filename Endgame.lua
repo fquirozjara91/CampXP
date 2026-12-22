@@ -1601,10 +1601,12 @@ function ns:CheckConsumables(reason, force)
     -- predeterminado: lo de tu lista que no tienes (al entrar a mazmorra/raid y en el ready check)
     if (reason == "instance" or reason == "readycheck") and eg.presetBuy ~= false then
         local food, alts = {}, self:PresetAlts("food")
+        local fed = self.state.food and self.state.food.active
         for _, id in ipairs(self:PresetItems("food")) do
             local n = ns.GetItemCount(id) or 0
             for _, alt in ipairs(alts[id] or {}) do n = n + (ns.GetItemCount(alt) or 0) end -- otra comida de la guía también vale
-            if n == 0 then food[#food + 1] = ns.GetItemName(id) or tostring(id) end
+            -- con un Well Fed puesto no se pide (igual que un elixir activo sin stock)
+            if n == 0 and not fed then food[#food + 1] = ns.GetItemName(id) or tostring(id) end
         end
         for _, n in ipairs(food) do buy[#buy + 1] = n end
     end
