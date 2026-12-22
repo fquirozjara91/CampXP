@@ -33,7 +33,7 @@ local MONGOOSE, GRIZZLY, PHALANX, BRUTE = 13452, 250351, 250329, 13453
 local GSTRENGTH, JUJU_POWER, GAGILITY, GINTELLECT, FEROCITY = 9206, 12451, 9187, 9179, 250350
 local FIREWATER, DISTILLED, JUJU_MIGHT = 12820, 246948, 12460
 local HOLY, NATURE, GARCANE, SHADOW = 21546, 250343, 13454, 9264
-local ARTHAS, TROLL, MINOR_FORCE = 9088, 3826, 247755
+local ARTHAS, TROLL, MINOR_FORCE, GFORTITUDE, GDEFENSE = 9088, 3826, 247755, 250335, 13445
 -- Los pergaminos no van: Mongoose y Grizzly los anulan. Juju Power (+30) supera a Grizzly (+25)
 -- y los de Blasted Lands (+25, uno a la vez) se acumulan con todo
 local SCORPOK, ROIDS, CORTEX, GIZZARD, LUNG = 8412, 8410, 8423, 8424, 8411
@@ -46,7 +46,8 @@ local INSTANT6, SHADOW_OIL, WIZARD_OIL, LMANA_OIL, BMANA_OIL = 8928, 3824, 20750
 local ELEMENTAL, DENSE_SHARP, DENSE_WEIGHT = 18262, 12404, 12643
 
 -- Fuente: guías por clase de Icy Veins para WoW Forever (Guerrero, Pícaro, Mago, Sacerdote, Druida,
--- Chamán Mejora, Paladín Retribución, Cazador). Sin guía revisada aún: Brujo, Paladín Protección
+-- Chamán Mejora, Paladín Retribución, Cazador, Brujo). Sin guía revisada aún: Paladín Protección,
+-- Sacerdote Sombras, Chamán Elemental, Druida Equilibrio
 local HEALER = { F(SAGES_TEA, { SMOOTHIE, RAPTOR }), C(CLERIC, 2), C(OWL, 2), C(GMAGEBLOOD, 2), C(WHALE, 2, { SAGES }),
                  O(LMANA_OIL, 2), C(WISDOM, 3), O(GIZZARD, 3), O(KREEG, 3), O(RUMSEY, 3) }
 local CASTER = function(power) return { F(LOBSTER, { SALMON }), C(power, 2), C(GARCANE, 2), C(SUPREME, 3) } end
@@ -114,7 +115,10 @@ ns.PRESETS = {
         { key = "shadow", name = L["Shadow"], items = CASTER(SHADOW) },
     },
     WARLOCK = {
-        { key = "all", name = L["All specs"], items = CASTER(SHADOW) },
+        { key = "all", name = L["All specs"],
+          items = { F(SALMON, { LOBSTER }), C(SHADOW, 2), C(GARCANE, 2), C(OWL, 2), C(WIZARD_OIL, 2),
+                    O(PHALANX, 2), O(GFORTITUDE, 2), O(GDEFENSE, 2), -- Phalanx ya incluye las otras dos
+                    C(GMAGEBLOOD, 3), C(SUPREME, 3), O(RUMSEY, 3), O(KREEG, 3) } },
     },
     ROGUE = {
         { key = "all", name = L["All specs"],

@@ -110,4 +110,7 @@ ITEM_SPELLS[250350], ITEM_SPELLS[9187] = 1250985, 11334
 start("HUNTER", "all", 3, { [250350] = 1, [9187] = 1 }, { [1250985] = buff("Elixir of Ferocity") })
 s, by = compute()
 check(by["db:str"].active and by["db:" .. G[13452].key].itemId == 9187 and s.trackedCount == 7, "Cazador: alternativas y 7 recomendados (" .. s.trackedCount .. ")")
+start("WARLOCK", "all", 3, {})
+s = compute()
+check(s.trackedCount == 6 and #ns:PresetShown("cons") == 11, "Brujo: 6 recomendados, 11 a la vista")
 print(ok_all and "PRESETS OK" or "PRESETS FAILED")
