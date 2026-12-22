@@ -10,7 +10,7 @@ Solo con pedido explícito de Felipe ("publícalo", "súbelo como 1.x.y"). El to
 `CF_API_KEY` de GitHub: nunca pedirlo ni mostrarlo.
 
 ## Antes
-1. `git status` limpio y en `dev/1.4.0`, al día con `origin`.
+1. `git status` limpio y en `dev`, al día con `origin`.
 2. `/cxp-consumibles` con el SavedVariables más reciente (debe quedar en 0).
 3. `/cxp-probar` pasa entero.
 4. Revisión independiente del diff desde la última versión publicada con el agente **`revisor-codigo`**
@@ -28,7 +28,7 @@ Solo con pedido explícito de Felipe ("publícalo", "súbelo como 1.x.y"). El to
 ## Publicar
 ```
 git add -A && git commit -m "CampXP X.Y.Z"
-git push origin dev/1.4.0
+git push origin dev
 git push origin HEAD:main
 ```
 El push a `main` con versión nueva dispara la Action **Release to CurseForge** (crea el tag `vX.Y.Z`,

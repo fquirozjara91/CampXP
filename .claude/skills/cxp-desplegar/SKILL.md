@@ -1,6 +1,6 @@
 ---
 name: cxp-desplegar
-description: Copiar la versión de trabajo de CampXP a la carpeta AddOns de WoW Forever para que Felipe la pruebe en el juego. Usar después de commitear un cambio en dev/1.4.0.
+description: Copiar la versión de trabajo de CampXP a la carpeta AddOns de WoW Forever para que Felipe la pruebe en el juego. Usar después de commitear un cambio en dev.
 ---
 
 # Desplegar al juego

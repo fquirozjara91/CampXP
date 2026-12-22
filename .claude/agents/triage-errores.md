@@ -11,7 +11,7 @@ BackdropTemplate, auras protegidas).
 Para cada error del reporte:
 1. Identifica archivo:línea (las rutas del juego vienen como `Interface/AddOns/CampXP/<archivo>.lua:<línea>`;
    la línea puede no coincidir con la versión actual: compárala con `git log`/`git show <tag>` si hace falta).
-2. Versión en que ocurrió (el reporte la suele decir) y si ya está corregido en `dev/1.4.0`.
+2. Versión en que ocurrió (el reporte la suele decir) y si ya está corregido en `dev`.
 3. Causa raíz en una o dos frases.
 4. Arreglo propuesto concreto (función y cambio), siguiendo las reglas de `CLAUDE.md`.
 5. Clasifica: **corregir** / **ya corregido** / **inofensivo** (p. ej. avisos de taint de Blizzard) con el porqué.

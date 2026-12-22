@@ -5,7 +5,7 @@ description: Flujo completo de CampXP para una feature, mejora o arreglo, desde 
 
 # Feature / arreglo de CampXP: de la idea al juego
 
-Rama de trabajo: `dev/1.4.0`. Nada se publica en CurseForge en esta skill (eso es `/cxp-publicar`).
+Rama de trabajo: `dev`. Nada se publica en CurseForge en esta skill (eso es `/cxp-publicar`).
 
 ## 1. Entender y acotar
 - Reporte de bug con captura/BugSack/`REPORTE_ERRORES_*.md` → delegar el análisis al agente
@@ -32,7 +32,7 @@ En cambios grandes o antes de publicar, pedir al agente **`revisor-codigo`** una
 (no la hace quien escribió el código).
 
 ## 5. Guardar y desplegar
-- Commit descriptivo en inglés y `git push origin dev/1.4.0`.
+- Commit descriptivo en inglés y `git push origin dev`.
 - `/cxp-desplegar` al juego.
 - Responder a Felipe (en español, breve): qué cambió, qué probar en el juego, si basta `/reload`
   o hay que reiniciar, y que queda sin publicar.

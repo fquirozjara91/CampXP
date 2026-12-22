@@ -6,7 +6,7 @@ campamento/XP mientras subes de nivel (modo **Leveling**) y los consumibles en n
 
 - CurseForge: proyecto **1799563** — https://www.curseforge.com/wow/addons/campxp (comentarios: `/comments`)
 - GitHub: https://github.com/fquirozjara91/CampXP
-- Ramas: **`dev/1.4.0`** = trabajo diario · **`main`** = publicación (un push con versión nueva en el .toc publica)
+- Ramas: **`dev`** = trabajo diario · **`main`** = publicación (un push con versión nueva en el .toc publica)
 
 ## Cómo trabajar con Felipe
 
@@ -14,7 +14,7 @@ campamento/XP mientras subes de nivel (modo **Leveling**) y los consumibles en n
   afirmación anterior era incorrecta, decirlo claramente.
 - **Features nuevas: conversarlas antes de desarrollar** cuando el diseño no está claro
   (él suele decir "no desarrolles nada aún"). Proponer opciones concretas y esperar su elección.
-- **Publicar solo cuando él lo pide.** Hasta entonces: commit + push a `dev/1.4.0` y desplegar al juego.
+- **Publicar solo cuando él lo pide.** Hasta entonces: commit + push a `dev` y desplegar al juego.
 - El token de CurseForge vive solo como secret **`CF_API_KEY`** en GitHub: **nunca pedirlo ni mostrarlo**.
 - Él prueba en el juego y reporta con capturas, BugSack o el SavedVariables; después de desplegar,
   decirle qué probar y si basta `/reload` o hay que reiniciar el juego.
@@ -93,7 +93,7 @@ Empaquetado: `.pkgmeta` (BigWigs Packager) ignora `docs`, `tools`, `CLAUDE.md`, 
 ## Flujo de trabajo (skills en `.claude/skills/`)
 
 1. **Idea → diseño** (`/cxp-feature`): conversar, acordar, recién ahí implementar.
-2. **Implementar** en `dev/1.4.0` respetando las reglas técnicas + traducciones.
+2. **Implementar** en `dev` respetando las reglas técnicas + traducciones.
 3. **Revisar consumibles** (`/cxp-consumibles`) al empezar y antes de publicar.
 4. **Probar** (`/cxp-probar`) y **desplegar al juego** (`/cxp-desplegar`); Felipe prueba.
 5. **Publicar** (`/cxp-publicar`) solo cuando Felipe lo pide.

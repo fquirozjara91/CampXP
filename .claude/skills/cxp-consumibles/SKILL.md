@@ -30,5 +30,5 @@ Secciones y qué hacer:
 2. Re-correr sin `--write`: todas las secciones deben quedar en 0.
 3. Lo que no se confirmó en el juego (rangos supuestos, textos de arma deducidos) → verificar con el
    agente **`wowhead-verificador`** y dejar comentario de la fuente / "(probado)" / "se asume".
-4. `/cxp-probar`, commit (`Registry review from SavedVariables: ...`), push a `dev/1.4.0`, `/cxp-desplegar`.
+4. `/cxp-probar`, commit (`Registry review from SavedVariables: ...`), push a `dev`, `/cxp-desplegar`.
 5. Contarle a Felipe qué se confirmó y qué supuestos conviene probar en el juego.
