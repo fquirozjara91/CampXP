@@ -245,6 +245,7 @@ local CHAR_DEFAULTS = {
     iconSize = 40,       -- tamaño de los íconos (px)
     iconGap = 8,         -- espacio entre íconos (px)
     vertical = false,    -- íconos en columna
+    hideInCombat = false, -- ocultar los íconos principales en combate
     inactiveAlpha = 40,  -- opacidad de un buff que falta sin ítem (%)
     showTimer = true, showCount = true, showBonus = true,
     gridCols = 5,        -- columnas de las grillas
@@ -1625,7 +1626,10 @@ end
 
 function ns:PLAYER_REGEN_DISABLED()
     -- la grilla tiene botones seguros: se cierra antes de que empiece el bloqueo
-    if self.Display then self.Display:HideFoodPicker(true) end
+    if self.Display then
+        self.Display:HideFoodPicker(true)
+        self.Display:StopDrag() -- si se ocultan a mitad de un arrastre, quedarían pegados al mouse
+    end
 end
 
 function ns:PLAYER_REGEN_ENABLED()

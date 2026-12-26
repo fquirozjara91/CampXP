@@ -365,6 +365,7 @@ UI.esES = {
     ["Grid: only camp items of my professions"] = "Grilla: solo objetos de mis profesiones",
     ["Warn when resting without 3 stacks"] = "Avisar si descanso sin los 3 stacks",
     ["You're resting with %d/3 Well-Rested: use your Sleeping Bag"] = "Estás descansando con %d/3 de Well-Rested: usa tu saco de dormir",
+    ["Hide the icons in combat"] = "Ocultar los íconos en combate",
     ["Hide this icon"] = "Ocultar este ícono",
     ["Professions detected: "] = "Profesiones detectadas: ",
     ["none"] = "ninguna",

@@ -56,12 +56,10 @@ function Display:Create()
         b:SetScript("OnDragStart", function()
             if IsShiftKeyDown() and not ns.cdb.locked and not InCombatLockdown() then
                 anchor:StartMoving()
+                anchor.dragging = true
             end
         end)
-        b:SetScript("OnDragStop", function()
-            anchor:StopMovingOrSizing()
-            SavePos(anchor, "icons")
-        end)
+        b:SetScript("OnDragStop", function() Display:StopDrag() end)
         b:SetScript("OnEnter", function(self) Display:ShowTooltip(self, c) end)
         b:SetScript("OnLeave", function() GameTooltip:Hide() end)
 
@@ -845,6 +843,9 @@ end
 local function IconCommon(root, key)
     local cat = ns.CAT[key]
     root:CreateDivider()
+    root:CreateCheckbox(L["Hide the icons in combat"],
+        function() return ns.cdb.hideInCombat == true end,
+        function() ns.cdb.hideInCombat = not ns.cdb.hideInCombat ns:FullUpdate() end)
     root:CreateButton(L["Hide this icon"], function()
         ns.cdb.enabled[key] = false
         ns.Print(format(L["%s hidden. Show it again in /cxp > General."], cat and cat.label or key))
@@ -1451,6 +1452,28 @@ function Display:Flash(key)
     if b then b.flashUntil = GetTime() + 3 end
 end
 
+function Display:StopDrag()
+    local a = self.anchor
+    if not a or not a.dragging then return end
+    a.dragging = nil
+    a:StopMovingOrSizing()
+    SavePos(a, "icons")
+end
+
+-- Ocultar los íconos en combate: son botones seguros, así que lo hace el propio juego con un
+-- "state driver" (un Hide() del addon estaría bloqueado). Solo se cambia fuera de combate.
+function Display:ApplyCombatHide()
+    local want = ns.cdb.hideInCombat == true
+    if want == (self.combatHide or false) then return end
+    self.combatHide = want
+    if want then
+        RegisterStateDriver(self.anchor, "visibility", "[combat] hide; show")
+    else
+        UnregisterStateDriver(self.anchor, "visibility")
+        self.anchor:Show()
+    end
+end
+
 -- Atributos seguros: solo fuera de combate
 function Display:UpdateSecure()
     if not self.buttons then return end
@@ -1459,6 +1482,7 @@ function Display:UpdateSecure()
         return
     end
     self.secureDirty = false
+    self:ApplyCombatHide()
 
     local shown = {}
     for _, c in ipairs(ns.CATEGORIES) do

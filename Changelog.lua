@@ -3,6 +3,7 @@ local ADDON, ns = ...
 ns.CHANGELOG = [[
 ## Unreleased
 - New option: show or hide regular food and water (no stats or XP) in the food grid. Right-click the food icon or use the settings window.
+- New option: hide the CampXP icons in combat. They come back when the fight ends. Right-click any icon or use the settings window.
 
 ## 1.5.1
 - Fixed: a weapon stone, oil or poison already on your weapon showed as missing when you had none left in your bags.
