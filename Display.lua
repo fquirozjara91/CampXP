@@ -536,6 +536,8 @@ function Display:CreateFoodPicker()
     p.title:SetPoint("TOPLEFT", 8, -7)
     p.empty = p:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
     p.empty:SetPoint("TOPLEFT", 8, -24)
+    p.empty:SetWidth(214) -- panel vacío (230) menos márgenes: los textos largos bajan de línea
+    p.empty:SetJustifyH("LEFT")
     p.buttons = {}
     self.picker = p
 
@@ -1273,8 +1275,9 @@ function Display:BuildPicker(animate)
     local gs, gc = GridSize(), GridCols()
     local cols = math.max(1, math.min(n, gc))
     local rows = math.max(1, math.ceil(n / gc))
-    p:SetSize(math.max(n == 0 and 230 or 150, 16 + cols * (gs + PICK_GAP) - PICK_GAP),
-              top + 8 + rows * (gs + PICK_GAP) - PICK_GAP + (n == 0 and 4 or 0))
+    local h = top + 8 + rows * (gs + PICK_GAP) - PICK_GAP
+    if n == 0 then h = math.max(h + 4, top + 10 + (p.empty:GetStringHeight() or 0)) end
+    p:SetSize(math.max(n == 0 and 230 or 150, 16 + cols * (gs + PICK_GAP) - PICK_GAP), h)
 end
 Display.BuildFoodPicker = Display.BuildPicker -- compatibilidad
 

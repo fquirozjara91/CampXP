@@ -24,6 +24,8 @@ ns.FOOD_DB = {
     [250071] = { xp = 5, wf = true, keys = { "Str" } }, -- Steaming Stag Steak
     [263509] = { xp = 5, wf = true, keys = { "Sta" } }, -- Skywall Souffle
     [274976] = { xp = 5, wf = true, keys = { "Str" } }, -- Plain Ol' Paletusk
+    [2680] = { xp = 5, wf = true, keys = { "Agi" } }, -- Spiced Wolf Meat
+    [6888] = { xp = 5, wf = true, keys = { "Sta" } }, -- Herb Baked Egg
     -- END DISCOVERED
     -- comidas de raid (Classic; el tooltip del juego manda si difiere)
     [21023] = { wf = true, keys = { "Sta" } },         -- Dirge's Kickin' Chimaerok Chops

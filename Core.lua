@@ -756,6 +756,10 @@ function ns:IsPlainFood(id)
     local text = table.concat(lines, " ")
     if ns.ParseXP(text) or self:FoodGivesWellFed(id) ~= false then return false end
     local low = text:lower()
+    -- el resultado guardado pudo salir de un tooltip a medio cargar: manda el texto de ahora
+    for _, w in ipairs(ns.WELL_FED_WORDS) do
+        if low:find(w, 1, true) then return false end
+    end
     for _, w in ipairs(SEATED_WORDS) do
         if low:find(w, 1, true) then return true end
     end

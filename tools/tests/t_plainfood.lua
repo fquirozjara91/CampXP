@@ -45,4 +45,9 @@ for _, eg in ipairs({ false, true }) do
     ns:SetShowPlainFood(true)
     check(select(2, ids()) == 7, m .. "al volver a mostrar, aparecen")
 end
+-- tooltip a medio cargar: la frase de Well Fed llega después
+TIP[90003] = "Use: Restores 552 health over 24 sec.  Must remain seated while eating."
+ns:IsPlainFood(90003)
+TIP[90003] = TIP[90003] .. " If you spend at least 10 sec eating you will become well fed and gain 6 Stamina for 15 min."
+check(not ns:IsPlainFood(90003), "Well Fed que carga tarde: deja de contar como normal")
 print(ok_all and "PLAINFOOD OK" or "PLAINFOOD FAILED")

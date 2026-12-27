@@ -92,6 +92,7 @@ for _, loc in ipairs({ STAT_WORDS[ns.locale] or STAT_WORDS.enUS, STAT_WORDS.enUS
     if loc == STAT_WORDS.enUS then break end
 end
 local WELL_FED_WORDS = { "well fed", "bien alimentado" }
+ns.WELL_FED_WORDS = WELL_FED_WORDS
 
 -- Números que no son el valor de la estadística: duraciones y "cada 5 s"
 local function IsNoise(text, s, e)

@@ -53,6 +53,7 @@ Right-click the Consumables icon and pick your spec (all classes) and a level: *
 - **General** — mode switch, a live table of your tracked buffs (status, time, items in bags, bonus) and behavior options.
 - **Tooltip** — for each icon, choose which lines show **always, only while holding Shift, or never**, with a live preview.
 - **Design** — icon style (Round, Minimal, Classic), size, spacing, horizontal/vertical layout, text sizes, what text to show, grid position/columns/button size, and stat colors in the grid. Live preview included.
+- Optional: hide the icons in combat, and hide regular food and water (no stats or XP) from the food grid.
 - **Notifications** — big on-screen text (position and size), chat message, icon flash, sounds for each type of alert (with a play button), reminder timing, a per-buff alert table, "don't alert when…" (combat, city, mounted, dead, flying, AFK, in a dungeon) and test buttons.
 - **Changelog** — what's new, right in the game.
 
@@ -121,6 +122,7 @@ Clic derecho en el ícono de Consumibles y eliges tu spec (todas las clases) y u
 - **General:** modo, tabla en vivo de tus buffs y comportamiento.
 - **Tooltip:** por cada ícono, qué líneas se ven siempre, solo con Shift o nunca, con vista previa.
 - **Diseño:** estilo, tamaño, espacio, orientación, textos, grilla y colores de estadísticas, con vista previa.
+- Opcional: ocultar los íconos en combate y ocultar de la grilla la comida y el agua normales (sin estadísticas ni XP).
 - **Notificaciones:** texto grande (posición y tamaño), chat, destello, sonidos por tipo de aviso, tiempos, tabla de avisos por buff, "no avisar cuando…" y botones de prueba.
 - **Novedades:** el changelog dentro del juego.
 
