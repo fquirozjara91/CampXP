@@ -869,7 +869,9 @@ function Config:BuildDesign(c)
             { icon = ns.CAT.campfire.icon, count = 3, kit = true },
             { icon = "Interface\\Icons\\INV_Potion_97", count = 4, ready = true },
         }
-        for _, smp in ipairs(samples) do
+        -- se repiten hasta llenar la fila más larga (10 columnas) y parte de la segunda
+        for i = 1, (Config.GridPreviewFit(10, 36, 4)) do -- paréntesis: solo la cantidad
+            local smp = samples[(i - 1) % #samples + 1]
             local b = ns.Display:CreatePreviewPick(pv.grid, smp.icon)
             b.sample = smp
             pv.picks[#pv.picks + 1] = b
@@ -905,6 +907,14 @@ function Config:RefreshColors()
     end
 end
 
+-- Grilla de muestra: cuántos botones (una fila completa y parte de la segunda, para que se
+-- noten las columnas) y a qué escala caben en el ancho libre de la ventana
+local GRID_PREVIEW_W = 236
+function Config.GridPreviewFit(cols, size, gap)
+    local n = math.max(4, cols + math.ceil(cols / 2))
+    return n, math.min(1, GRID_PREVIEW_W / (cols * (size + gap) - gap))
+end
+
 function Config:UpdateDesignPreview()
     local pv = self.d and self.d.preview
     if not pv or not ns.Display or #pv.icons == 0 then return end
@@ -927,12 +937,17 @@ function Config:UpdateDesignPreview()
     pv.grid:SetPoint("TOPLEFT", pv.gridTitle, "BOTTOMLEFT", 0, -8)
     local D = ns.Display
     local gs, gap = D.GridSize(), D.PICK_GAP
-    local cols = math.max(1, math.min(#pv.picks, ns.cdb.gridCols or 5))
+    local cols = math.max(1, ns.cdb.gridCols or 5)
+    local shown, fit = Config.GridPreviewFit(cols, gs, gap)
+    pv.grid:SetScale(fit)
+    pv.gridTitle:SetText(fit < 1 and L["Grid"] .. "  |cff999999" .. L["(shown at %d%%)"]:format(math.floor(fit * 100 + 0.5)) .. "|r"
+        or L["Grid"])
     local gk = gs / D.PICK_SIZE
     local endgame = ns:IsEndgame()
     for i, b in ipairs(pv.picks) do
         local smp = b.sample
         local col, row = (i - 1) % cols, math.floor((i - 1) / cols)
+        b:SetShown(i <= shown)
         b:SetScale(gk)
         b:ClearAllPoints()
         b:SetPoint("TOPLEFT", pv.grid, "TOPLEFT", col * (gs + gap) / gk, -row * (gs + gap) / gk)

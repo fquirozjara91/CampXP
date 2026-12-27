@@ -283,6 +283,7 @@ UI.esES = {
     ["XP / stat badge (XP, Sta, SP...)"] = "Insignia de XP / estadística (XP, Agu, PH...)",
     ["Buff ready check (consumables)"] = "Check de buff listo (consumibles)",
     ["Grid"] = "Grilla",
+    ["(shown at %d%%)"] = "(se muestra al %d%%)",
     ["Icon size"] = "Tamaño de los íconos",
     ["Space between icons"] = "Espacio entre íconos",
     ["Orientation"] = "Orientación",
