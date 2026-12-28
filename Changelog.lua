@@ -1,6 +1,9 @@
 -- Generado desde CHANGELOG.md por tools/gen_changelog.py (no editar a mano)
 local ADDON, ns = ...
 ns.CHANGELOG = [[
+## Unreleased
+- New (Leveling): in dungeons, CampXP reminds your party about XP food in party chat, when you enter and when your own XP food is running out. Only out of combat and at most once every 10 minutes, even if several players use CampXP. On by default: turn it off or change the message in Settings > Notifications.
+
 ## 1.5.2
 - New option: show or hide regular food and water (no stats or XP) in the food grid. Right-click the food icon or use the settings window.
 - New option: hide the CampXP icons in combat. They come back when the fight ends. Right-click any icon or use the settings window.

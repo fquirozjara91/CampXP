@@ -60,6 +60,29 @@ local function Stepper(parent, label, get, set, step, minV, maxV, fmt)
     return f
 end
 
+-- Texto editable: se guarda con Enter o al salir del campo; Esc descarta; vacío = el de siempre
+local function TextRow(parent, label, maxLetters, get, set)
+    local f = CreateFrame("Frame", nil, parent)
+    f:SetSize(ROW_W, 24)
+    f.label = f:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+    f.label:SetPoint("LEFT")
+    f.label:SetText(label)
+    local e = CreateFrame("EditBox", nil, f, "InputBoxTemplate")
+    e:SetSize(230, 20)
+    e:SetPoint("RIGHT")
+    e:SetAutoFocus(false)
+    e:SetFontObject("ChatFontNormal")
+    e:SetMaxLetters(maxLetters)
+    e:SetScript("OnEnterPressed", function(self) self:ClearFocus() end)
+    e:SetScript("OnEscapePressed", function(self) self:SetText(get()); self:ClearFocus() end)
+    e:SetScript("OnEditFocusLost", function(self) set(self:GetText()); self:SetText(get()); self:SetCursorPosition(0) end)
+    f.box = e
+    f.Refresh = function()
+        if not e:HasFocus() and e:GetText() ~= get() then e:SetText(get()); e:SetCursorPosition(0) end
+    end
+    return f
+end
+
 -- Interruptor de dos posiciones con perilla deslizante: [ Leveling | End Game ]
 local function Slide(parent, label, options, get, set)
     local f = CreateFrame("Frame", nil, parent)
@@ -1132,6 +1155,14 @@ function Config:BuildNotif(c)
         Check(c, L["I'm AFK"], function() return sp().afk end, function(v) sp().afk = v end),
     }
     n.suppInstance = Check(c, L["I'm in a dungeon/raid (Leveling)"], function() return sp().instance end, function(v) sp().instance = v end)
+    -- Aviso al grupo (Leveling)
+    n.hParty = Header(c, L["Party chat (Leveling)"])
+    n.party = {
+        Check(c, L["Remind my party about XP food in dungeons"], function() return ns.cdb.partyFood end, function(v) ns.cdb.partyFood = v end),
+        TextRow(c, L["Message: [CampXP]"], ns.PARTY_TEXT_MAX, function() return ns:PartyFoodText() end,
+            function(v) ns:SetPartyFoodText(v) end),
+        Note(c, L["When you enter and when your XP food runs out. Out of combat only, at most every 10 min."]),
+    }
     -- Consumibles (End Game)
     local eg = function() return ns.cdb.endgame end
     n.hEnd = Header(c, L["Consumables (End Game)"])
@@ -1197,6 +1228,17 @@ function Config:RefreshNotif(Lo)
         n.suppInstance:Hide()
     else
         n.suppInstance:Refresh(); Lo.place(n.suppInstance, 24)
+    end
+    if endgame then
+        n.hParty:Hide()
+        for _, w in ipairs(n.party) do w:Hide() end
+    else
+        Lo.gap(8)
+        Lo.place(n.hParty, 20)
+        for _, w in ipairs(n.party) do
+            if w.Refresh then w:Refresh() end
+            Lo.place(w, w.Refresh and w:GetHeight() or w:GetStringHeight())
+        end
     end
     if endgame then
         Lo.gap(8)

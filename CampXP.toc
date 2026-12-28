@@ -19,6 +19,7 @@ Foods.lua
 Discover.lua
 Presets.lua
 Endgame.lua
+PartyReminder.lua
 Display.lua
 XPBar.lua
 Config.lua
