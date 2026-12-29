@@ -55,7 +55,7 @@ Right-click the Consumables icon and pick your spec (all classes) and a level: *
 - **Design** — icon style (Round, Minimal, Classic), size, spacing, horizontal/vertical layout, text sizes, what text to show, grid position/columns/button size, and stat colors in the grid. Live preview included.
 - Optional: hide the icons in combat, and hide regular food and water (no stats or XP) from the food grid.
 - **Notifications** — big on-screen text (position and size), chat message, icon flash, sounds for each type of alert (with a play button), reminder timing, a per-buff alert table, "don't alert when…" (combat, city, mounted, dead, flying, AFK, in a dungeon) and test buttons.
-- **Party reminder (Leveling)** — in dungeons, CampXP posts a short XP food reminder in party chat when you enter and when your own XP food is running out (out of combat, at most every 10 min). On by default; turn it off or edit the message in Notifications.
+- **Party reminder (Leveling)** — in dungeons, CampXP posts a short XP food reminder in party chat when you enter and when your own XP food is about to end (out of combat, at most every 10 min). Optional outside dungeons (off by default). Choose when to remind — buff about to end, no buff, or both — and the time for each, or edit the message, in Notifications.
 - **Changelog** — what's new, right in the game.
 
 ## Commands
@@ -125,7 +125,7 @@ Clic derecho en el ícono de Consumibles y eliges tu spec (todas las clases) y u
 - **Diseño:** estilo, tamaño, espacio, orientación, textos, grilla y colores de estadísticas, con vista previa.
 - Opcional: ocultar los íconos en combate y ocultar de la grilla la comida y el agua normales (sin estadísticas ni XP).
 - **Notificaciones:** texto grande (posición y tamaño), chat, destello, sonidos por tipo de aviso, tiempos, tabla de avisos por buff, "no avisar cuando…" y botones de prueba.
-- **Recordatorio al grupo (Leveling):** en mazmorras, CampXP escribe en party un recordatorio de comida XP al entrar y cuando se te está acabando la tuya (fuera de combate, como máximo cada 10 min). Viene activado; se apaga o se cambia el texto en Notificaciones.
+- **Recordatorio al grupo (Leveling):** en mazmorras, CampXP escribe en party un recordatorio de comida XP al entrar y cuando se te está por acabar la tuya (fuera de combate, como máximo cada 10 min). También puede avisar fuera de mazmorras (viene apagado). En Notificaciones eliges cuándo avisar (buff por acabarse, sin buff o ambos), el tiempo de cada uno y el texto.
 - **Novedades:** el changelog dentro del juego.
 
 Comandos: `/cxp`, `/cxp mode`, `/cxp style`, `/cxp xp`, `/cxp status`, `/cxp food`, `/cxp cons`, `/cxp test`, `/cxp lock`, `/cxp reset`. Mueve los íconos con **Shift + arrastrar**.

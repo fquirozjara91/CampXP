@@ -45,7 +45,7 @@ Orden de carga (`CampXP.toc`): `Locale, Changelog, Core, Consumables, Foods, Dis
 | `Discover.lua` | Modo desarrollador `/cxp dev`: graba consumibles/comidas nuevos, ventana de revisión, lista de revisados, export. |
 | `Presets.lua` | `ns.PRESETS` por clase/spec y nivel (Casual/Gamer/Hardcore = 1/2/3), búsqueda en la casa de subastas. |
 | `Endgame.lua` | Modo End Game: lectura de buffs, estadísticas de comida, encantamientos de arma (probable/confirmado), cálculo y avisos de consumibles. |
-| `PartyReminder.lua` | Leveling: recordatorio de comida XP por el chat del grupo en mazmorras (al entrar / al acabarse la tuya). Chat bloqueado en combate de mazmorra: `C_ChatInfo.InChatMessagingLockdown`. |
+| `PartyReminder.lua` | Leveling: recordatorio de comida XP por el chat del grupo en mazmorras (también al entrar) y, opcional, fuera de ellas; `partyFoodWhen` = expiring/missing/both. Chat bloqueado en combate de mazmorra: `C_ChatInfo.InChatMessagingLockdown`. |
 | `Display.lua` | Íconos (botones seguros), grillas, selector de arma (dual wield), menús de clic derecho, tooltips. |
 | `XPBar.lua` / `Config.lua` | Barra de XP / ventana de opciones (`Config:Open(tab)`). |
 | `tools/` | `import_discoveries.py`, `gen_changelog.py`, `deploy.py`, `tests/` (no se empaquetan). |

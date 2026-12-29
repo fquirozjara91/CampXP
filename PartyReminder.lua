@@ -1,5 +1,6 @@
--- Recordatorio de comida XP por el chat del grupo: solo Leveling, en mazmorra y fuera de combate.
--- Avisa al entrar y cuando tu comida XP se acaba o está por vencer.
+-- Recordatorio de comida XP por el chat del grupo: solo Leveling y fuera de combate.
+-- En mazmorras (activado) avisa al entrar; en mazmorras y, si se activa, también fuera de ellas,
+-- avisa cuando tu comida XP está por acabarse, cuando no la tienes o en ambos casos.
 local ADDON, ns = ...
 local L = ns.L
 local Bool = ns.Bool
@@ -11,7 +12,9 @@ local ENTER_MAX = 5 * 60     -- el aviso de entrada se descarta si no pudo salir
 local CALM = 4               -- segundos fuera de combate antes de escribir (auras ya releídas)
 ns.PARTY_TEXT_MAX = 120
 
-local P = {}                 -- estado: inside, startAt, enter, food, foodDone, seenFed, calmAt, reloaded
+-- estado: place, startAt, enter, calmAt, reloaded; comida: due (aviso pendiente),
+-- expDone/missDone (ya avisado en esta falta de comida), missSince (desde cuándo falta)
+local P = {}
 ns.partyReminder = P
 
 function ns:PartyFoodText()
@@ -26,11 +29,15 @@ function ns:SetPartyFoodText(text)
     self.cdb.partyFoodText = (text ~= "" and text ~= L["XP Food reminder"]) and text or nil
 end
 
-local function InDungeon()
-    if not IsInInstance then return false end
+-- "dungeon", "world" (mundo abierto, con grupo) o nil = aquí no se avisa
+local function Place()
+    if not IsInInstance then return nil end
     local ok, inside, kind = pcall(IsInInstance)
-    if not ok or isSecret(inside) or isSecret(kind) then return P.inside or false end
-    return (inside and kind == "party") and true or false
+    if not ok or isSecret(inside) or isSecret(kind) then return P.place end
+    if inside then
+        return kind == "party" and ns.cdb.partyFood and "dungeon" or nil
+    end
+    return ns.cdb.partyFoodWorld and Bool(IsInGroup) and not Bool(IsInRaid) and "world" or nil
 end
 
 -- Canal del grupo; nil = sin grupo (o en banda)
@@ -47,10 +54,20 @@ local function Quiet()
         or (C_ChatInfo and Bool(C_ChatInfo.InChatMessagingLockdown)))
 end
 
--- El grupo ya fue avisado (por ti o por otro CampXP)
+-- Comida XP: "ok", "expiring" (queda menos de lo elegido) o "missing"
+local function FoodStatus()
+    local s = ns.state.food
+    local left = s and s.active and (s.remaining or 0) or 0
+    if left <= 0 then return "missing" end
+    return left <= (ns.cdb.partyFoodExpMin or 2) * 60 and "expiring" or "ok"
+end
+
+-- El grupo ya fue avisado (por ti o por otro CampXP): lo que falta ahora cuenta como dicho
 local function Reminded()
     ns.cdb.partyFoodAt = time()
-    P.enter, P.food = nil, nil
+    P.enter, P.due = nil, nil
+    local st = FoodStatus()
+    if st == "expiring" then P.expDone = true elseif st == "missing" then P.missDone = true end
 end
 
 local function Send(channel)
@@ -64,19 +81,39 @@ local function Send(channel)
     end
 end
 
+-- ¿Toca avisar por tu comida? Una vez por cada situación elegida; al comer vuelve a contar
+local function CheckFood(now)
+    local when = ns.cdb.partyFoodWhen or "expiring"
+    local st = FoodStatus()
+    if st ~= "missing" then P.missSince, P.missDone = nil, nil end
+    if st == "ok" then
+        P.expDone, P.due = nil, nil
+    elseif st == "expiring" then
+        if not P.expDone and when ~= "missing" then
+            P.expDone, P.due = true, P.due or now + math.random() * 4
+        end
+    else
+        P.missSince = P.missSince or now
+        if not P.missDone and when ~= "expiring" and now - P.missSince >= (ns.cdb.partyFoodMissMin or 1) * 60 then
+            P.missDone, P.due = true, P.due or now + math.random() * 4
+        end
+    end
+end
+
 function ns:PartyFoodStep()
     local now = GetTime()
-    if not self.cdb.partyFood or self:IsEndgame() or self:IsMaxLevel() or not InDungeon() then
-        P.inside, P.enter, P.food, P.foodDone, P.calmAt = nil, nil, nil, nil, nil
-        P.seenFed, P.reloaded = nil, nil -- conectarse fuera y entrar después sí cuenta como entrar
+    local place = not self:IsEndgame() and not self:IsMaxLevel() and Place() or nil
+    if not place then
+        -- "reloaded" también: conectarse fuera y entrar después sí cuenta como entrar
+        for k in pairs(P) do P[k] = nil end
         return
     end
-    if not P.inside then
-        P.inside = true
+    if place ~= P.place then
+        P.place = place
         -- unos segundos para que carguen grupo y buffs, con un poco de azar para que
         -- dos CampXP no escriban a la vez; tras un /reload dentro no cuenta como entrar
         P.startAt = now + 6 + math.random() * 6
-        P.enter = not P.reloaded and now or nil
+        P.enter = place == "dungeon" and not P.reloaded and now or nil
     end
     P.reloaded = nil
     if now < P.startAt then return end
@@ -84,20 +121,11 @@ function ns:PartyFoodStep()
     P.calmAt = P.calmAt or now + CALM
     if now < P.calmAt then return end
 
-    -- comida: un aviso por cada vez que se acaba (vuelve a contar al comer de nuevo)
-    local s = self.state.food
-    local fed = s and s.active and (s.remaining or 0) > (self.cdb.warnSec or 0)
-    if fed then
-        P.food, P.foodDone, P.seenFed = nil, nil, true
-    elseif not P.foodDone then
-        P.foodDone = true
-        -- entrar sin comida ya lo cubre el aviso de entrada
-        if P.seenFed then P.food = now + math.random() * 4 end
-        P.seenFed = nil
-    end
-
+    CheckFood(now)
     if P.enter and now - P.enter > ENTER_MAX then P.enter = nil end
-    if not P.enter and not (P.food and now >= P.food) then return end
+    if not P.enter and not (P.due and now >= P.due) then return end
+    -- fuera de mazmorras se respeta "No avisar cuando..." (ciudad, montura...): espera a que pase
+    if place == "world" and self:SuppressReason() then return end
     local ago = time() - (self.cdb.partyFoodAt or 0)
     if ago >= 0 and ago < MIN_GAP then
         P.enter = nil -- el grupo ya lo sabe; el de comida espera su turno si sigues sin comer

@@ -10,6 +10,8 @@ math.random = function() return 0.5 end
 InCombatLockdown = function() return combat end
 UnitAffectingCombat, UnitIsDeadOrGhost, UnitIsAFK = InCombatLockdown, function() return false end, function() return false end
 IsInRaid = function() return false end
+local reason
+ns.SuppressReason = function() return reason end
 LE_PARTY_CATEGORY_INSTANCE = 2
 IsInGroup = function(cat) return cat == nil and group end
 IsInInstance = function() return kind ~= "none", kind end
@@ -31,7 +33,8 @@ local function step(sec) -- 1 paso por segundo
 end
 local function eat(sec) food.active = true; expires = clock + sec end
 local function fresh(cfg)
-    kind = "none"; ns.cdb = cfg or { partyFood = true, warnSec = 120 }; ns.state = { food = food }
+    kind = "none"; reason = nil; for k in pairs(P) do P[k] = nil end
+    ns.cdb = cfg or { partyFood = true, partyFoodExpMin = 2, partyFoodMissMin = 1 }; ns.state = { food = food }
     combat, lock, group, endgame, maxed, food.active = false, false, true, false, false, false
     step(1); sent = {}; kind = "party"
 end
@@ -81,13 +84,57 @@ fresh(); endgame = true; step(60)
 check(#sent == 0, "End Game: nada")
 fresh(); maxed = true; step(60)
 check(#sent == 0, "nivel máximo: nada")
-fresh({ partyFood = false, warnSec = 120 }); step(60)
+fresh({ partyFood = false, partyFoodExpMin = 2, partyFoodMissMin = 1 }); step(60)
 check(#sent == 0, "desactivado: nada")
 fresh(); P.reloaded = true; step(60)
 check(#sent == 0, "/reload dentro de la mazmorra no cuenta como entrar")
 
 fresh(); kind = "none"; P.reloaded = true; step(20); kind = "party"; step(60)
 check(#sent == 1, "conectarse fuera y entrar después: avisa")
+
+-- cuándo avisar (en mazmorra)
+local function cfg(when, exp, miss, world)
+    return { partyFood = not world, partyFoodWorld = world, partyFoodWhen = when, partyFoodExpMin = exp, partyFoodMissMin = miss }
+end
+fresh(cfg("missing", 2, 3)); eat(1200); step(1190)
+check(#sent == 1, "sin buff: no avisa mientras dura")
+step(150)
+check(#sent == 1, "sin buff: espera el tiempo elegido")
+step(60)
+check(#sent == 2, "sin buff: avisa a los 3 min")
+step(3000)
+check(#sent == 2, "sin buff: una sola vez")
+fresh(cfg("both", 5, 1)); eat(1800); step(1490)
+check(#sent == 1, "ambos: aún no")
+step(20)
+check(#sent == 2, "ambos: avisa con 5 min restantes")
+step(800)
+check(#sent == 3, "ambos: y otra vez sin buff, pasados los 10 min")
+
+-- fuera de mazmorras
+local function world(c) fresh(c); kind = "none" end
+world(); eat(300); step(900)
+check(#sent == 0, "fuera: apagado por defecto")
+world(cfg("expiring", 2, 1, true)); step(300)
+check(#sent == 0, "fuera, por acabarse: sin buff no avisa")
+eat(600); step(470)
+check(#sent == 0, "fuera: no avisa antes de tiempo")
+step(30)
+check(#sent == 1 and sent[1]:find("^PARTY:"), "fuera: avisa con 2 min restantes")
+world(cfg("missing", 2, 1, true)); step(100)
+check(#sent == 1, "fuera, sin buff: avisa")
+world(cfg("missing", 2, 1, true)); reason = "resting"; step(300)
+check(#sent == 0, "fuera: en ciudad espera")
+reason = nil; step(5)
+check(#sent == 1, "fuera: al salir de la ciudad avisa")
+world(cfg("missing", 2, 1, true)); group = false; step(300)
+check(#sent == 0, "fuera: sin grupo nada")
+group = true; step(30)
+check(#sent == 0, "fuera: el tiempo cuenta desde que hay grupo")
+step(60)
+check(#sent == 1, "fuera: y después avisa")
+fresh(cfg("both", 2, 1, true)); step(300)
+check(#sent == 0, "solo fuera activado: en mazmorra nada")
 
 ns:SetPartyFoodText("  Coman |cffff0000algo\n ")
 check(ns:PartyFoodText() == "Coman cffff0000algo", "texto propio sin códigos")

@@ -261,6 +261,10 @@ local CHAR_DEFAULTS = {
     foodPreferred = nil, -- comida fija del ícono (menú del clic derecho); nil = automática
     campMine = false,   -- grilla del campamento: solo los objetos de tus profesiones
     partyFood = true,   -- Leveling: recordar la comida XP por el chat del grupo en mazmorras
+    partyFoodWorld = false, -- lo mismo fuera de mazmorras
+    partyFoodWhen = "expiring", -- "expiring" (por acabarse), "missing" (sin buff) o "both"
+    partyFoodExpMin = 2, -- avisar cuando queden estos minutos
+    partyFoodMissMin = 1, -- avisar tras estos minutos sin el buff
     partyFoodText = nil, -- texto propio de ese aviso (nil = el de siempre)
     restBagReminder = true, -- avisar al empezar a descansar sin los 3 stacks del saco
     favorites = {},     -- [itemId] = true: comidas/consumibles favoritos (primero en la grilla)

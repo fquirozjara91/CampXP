@@ -1060,6 +1060,7 @@ local NOTIF_KINDS = { -- columnas de la tabla de avisos por buff
     { key = "maxstacks",    label = "Max stacks", perStackOnly = true },
 }
 local NCOL0, NCOLW = 170, 88
+local PARTY_WHEN = { "expiring", "missing", "both" } -- mismo orden que el desplegable
 
 function Config:BuildNotif(c)
     self.n = {}
@@ -1159,10 +1160,22 @@ function Config:BuildNotif(c)
     n.hParty = Header(c, L["Party chat (Leveling)"])
     n.party = {
         Check(c, L["Remind my party about XP food in dungeons"], function() return ns.cdb.partyFood end, function(v) ns.cdb.partyFood = v end),
+        Check(c, L["Also remind my party outside dungeons"], function() return ns.cdb.partyFoodWorld end, function(v) ns.cdb.partyFoodWorld = v end),
+        Dropdown(c, L["When to remind"], { L["Buff about to end"], L["No buff"], L["Both"] },
+            function()
+                for i, w in ipairs(PARTY_WHEN) do if w == ns.cdb.partyFoodWhen then return i end end
+                return 1
+            end,
+            function(v) ns.cdb.partyFoodWhen = PARTY_WHEN[v] end),
+        Stepper(c, L["Time left on the buff"], function() return ns.cdb.partyFoodExpMin end, function(v) ns.cdb.partyFoodExpMin = v end,
+            1, 1, 10, function(v) return format(L["%d min"], v) end),
+        Stepper(c, L["Time without the buff"], function() return ns.cdb.partyFoodMissMin end, function(v) ns.cdb.partyFoodMissMin = v end,
+            1, 1, 30, function(v) return format(L["%d min"], v) end),
         TextRow(c, L["Message: [CampXP]"], ns.PARTY_TEXT_MAX, function() return ns:PartyFoodText() end,
             function(v) ns:SetPartyFoodText(v) end),
-        Note(c, L["When you enter and when your XP food runs out. Out of combat only, at most every 10 min."]),
+        Note(c, L["Dungeons also get a reminder when you enter. Out of combat only, at most every 10 min."]),
     }
+    n.partyExp, n.partyMiss = n.party[4], n.party[5]
     -- Consumibles (End Game)
     local eg = function() return ns.cdb.endgame end
     n.hEnd = Header(c, L["Consumables (End Game)"])
@@ -1236,8 +1249,14 @@ function Config:RefreshNotif(Lo)
         Lo.gap(8)
         Lo.place(n.hParty, 20)
         for _, w in ipairs(n.party) do
-            if w.Refresh then w:Refresh() end
-            Lo.place(w, w.Refresh and w:GetHeight() or w:GetStringHeight())
+            -- cada tiempo solo se muestra si aplica a lo elegido
+            local when = ns.cdb.partyFoodWhen
+            if (w == n.partyExp and when == "missing") or (w == n.partyMiss and when ~= "missing" and when ~= "both") then
+                w:Hide()
+            else
+                if w.Refresh then w:Refresh() end
+                Lo.place(w, w.Refresh and w:GetHeight() or w:GetStringHeight())
+            end
         end
     end
     if endgame then
