@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.5.3
 - New (Leveling): in dungeons, CampXP reminds your party about XP food in party chat, when you enter and when your own XP food is about to end. Only out of combat and at most once every 10 minutes, even if several players use CampXP. On by default: turn it off or change the message in Settings > Notifications.
 - The party reminder can also work outside dungeons (off by default). Choose when it is sent (buff about to end, no buff, or both) and set the time for each.
 

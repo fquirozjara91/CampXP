@@ -10,9 +10,10 @@ local PREFIX = "[CampXP] "   -- fijo: así se reconocen entre sí los CampXP del
 local MIN_GAP = 10 * 60      -- mínimo entre avisos en el grupo (propios o de otro CampXP)
 local ENTER_MAX = 5 * 60     -- el aviso de entrada se descarta si no pudo salir en este tiempo
 local CALM = 4               -- segundos fuera de combate antes de escribir (auras ya releídas)
+local SPREAD = 6             -- espera al azar justo antes de escribir
 ns.PARTY_TEXT_MAX = 120
 
--- estado: place, startAt, enter, calmAt, reloaded; comida: due (aviso pendiente),
+-- estado: place, startAt, enter, calmAt, sendAt, reloaded; comida: due (aviso pendiente),
 -- expDone/missDone (ya avisado en esta falta de comida), missSince (desde cuándo falta)
 local P = {}
 ns.partyReminder = P
@@ -116,6 +117,8 @@ function ns:PartyFoodStep()
         P.enter = place == "dungeon" and not P.reloaded and now or nil
     end
     P.reloaded = nil
+    local sendAt = P.sendAt
+    P.sendAt = nil -- si algo impide escribir, la espera al azar se sortea de nuevo
     if now < P.startAt then return end
     if not Quiet() then P.calmAt = nil return end
     P.calmAt = P.calmAt or now + CALM
@@ -131,6 +134,10 @@ function ns:PartyFoodStep()
         P.enter = nil -- el grupo ya lo sabe; el de comida espera su turno si sigues sin comer
         return
     end
+    -- el fin del combate o de los 10 min libera a la vez a todos los CampXP del grupo:
+    -- cada uno espera un rato distinto y, si oye a otro, ya no escribe
+    P.sendAt = sendAt or now + math.random() * SPREAD
+    if now < P.sendAt then return end
     local channel = Channel()
     if channel then Send(channel) end
 end

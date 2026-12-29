@@ -123,6 +123,7 @@ acumulan; aplicar con `--write`, re-correr (debe quedar en 0) y probar.
 | 1.5.0 | Presets según las guías de clase de Icy Veins con alternativas (`alts`) y opcionales (`O`), reglas de acumulación de Forever (`covers` con elixires combinados, `above`, `coversAll`), Shadow/Frost Oil, piedra + Windfury |
 | 1.5.1 | Cualquier piedra/aceite conocido puesto cumple el arma, estadística de comidas con XP en el ícono, "not active" para opcionales, sin pedir comida con Well Fed (pruebas de Felipe con Chamán Mejora) |
 | 1.5.2 | Opciones: ocultar los íconos en combate (state driver), mostrar/ocultar comida y agua normales; vista previa de la grilla con las columnas reales; 2 comidas |
+| 1.5.3 | Recordatorio de comida XP por el chat del grupo (Leveling): en mazmorras y, opcional, fuera de ellas; cuándo avisar y tiempos configurables |
 
 ## Pendiente / a vigilar
 
